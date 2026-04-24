@@ -2,7 +2,29 @@ import axios from 'axios';
 import { Platform } from 'react-native';
 import { API_BASE_URL } from '../config';
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetriableTransportError(err) {
+  const status = err?.response?.status;
+  if (status >= 502 && status <= 504) return true;
+
+  const msg = String(err?.message || '').toLowerCase();
+  const code = err?.code;
+  if (code === 'ECONNABORTED') return true;
+  if (code === 'ETIMEDOUT') return true;
+  if (msg.includes('network error')) return true;
+  if (msg.includes('network request failed')) return true;
+  if (msg.includes('timeout')) return true;
+  return false;
+}
+
 export async function analyzeImage({ uri, base64, authToken }) {
+  if (Platform.OS !== 'web' && /localhost|127\.0\.0\.1/i.test(API_BASE_URL)) {
+    throw new Error('API_BASE_URL points to localhost; use app.json extra.apiBaseUrl for device builds.');
+  }
+
   const formData = new FormData();
 
   if (Platform.OS === 'web' && base64) {
@@ -29,16 +51,36 @@ export async function analyzeImage({ uri, base64, authToken }) {
     headers.Authorization = `Bearer ${authToken}`;
   }
 
-  const response = await axios.post(`${API_BASE_URL}/api/ai/predict/ml`, formData, {
-    headers,
-    timeout: 90000,
-  });
+  const url = `${API_BASE_URL}/api/ai/predict/ml`;
+  const maxAttempts = 4;
+  const delayBetweenMs = 8000;
+  let lastError;
 
-  const mlResult = response.data?.result;
-  if (!mlResult) {
-    throw new Error('ML prediction failed');
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await axios.post(url, formData, {
+        headers,
+        timeout: 120000,
+      });
+      const mlResult = response.data?.result;
+      if (!mlResult) {
+        throw new Error('ML prediction failed');
+      }
+      return buildDiagnosisFromMl(mlResult);
+    } catch (err) {
+      lastError = err;
+      if (attempt < maxAttempts && isRetriableTransportError(err)) {
+        await sleep(delayBetweenMs);
+        continue;
+      }
+      throw err;
+    }
   }
 
+  throw lastError;
+}
+
+function buildDiagnosisFromMl(mlResult) {
   const pred = mlResult.prediction;
   return {
     plant_name: { ar: pred.plant, fr: pred.plant },

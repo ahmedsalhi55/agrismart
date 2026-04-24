@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { analyzeImage } from '../services/mlService';
+import { classifyAnalysisError } from '../utils/analysisErrors';
 import { getDiseaseInfoFromPrediction } from '../utils/diseaseLookup';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
@@ -41,12 +42,17 @@ export function AnalysisScreen({ navigation, route }) {
 
         navigation.replace('Result', { diagnosis });
       } catch (error) {
-        navigation.replace('Result', { error: true, errorMessage: error?.message || '' });
+        const errorCode = classifyAnalysisError(error);
+        navigation.replace('Result', {
+          error: true,
+          errorCode,
+          errorMessage: error?.message || '',
+        });
       }
     };
 
     runAnalysis();
-  }, [image, navigation]);
+  }, [image, navigation, authToken]);
 
   const stepLabels = {
     ml: language === 'ar' ? 'تحليل بالذكاء الاصطناعي...' : 'Analyse par le modèle IA...',

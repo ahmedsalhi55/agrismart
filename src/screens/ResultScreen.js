@@ -133,7 +133,7 @@ export function ResultScreen({ navigation, route }) {
   const align = language === 'ar' ? 'right' : 'left';
   const direction = language === 'ar' ? 'rtl' : 'ltr';
   const textAlignStyle = { textAlign: align, writingDirection: direction };
-  const { diagnosis, error, errorMessage } = route.params || {};
+  const { diagnosis, error, errorMessage, errorCode } = route.params || {};
   const imageHeight = Math.min(280, Math.round(width * 0.55));
   const diseaseInfo = resolveDiseaseInfoForDiagnosis(diagnosis);
 
@@ -141,9 +141,15 @@ export function ResultScreen({ navigation, route }) {
     const details =
       errorMessage === 'RATE_LIMIT'
         ? `\n${t(language, 'rateLimit')}`
-        : errorMessage
-          ? `\n${errorMessage}`
-          : '';
+        : errorCode === 'network'
+          ? `\n${t(language, 'analysisErrorNetwork')}`
+          : errorCode === 'timeout'
+            ? `\n${t(language, 'analysisErrorTimeout')}`
+            : errorCode === 'http'
+              ? `\n${t(language, 'analysisErrorHttp')}`
+              : errorMessage
+                ? `\n${errorMessage}`
+                : '';
     return (
       <SafeAreaView style={styles.safeArea}>
         <ScrollView contentContainerStyle={styles.errorContainer}>
