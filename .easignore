@@ -1,0 +1,12 @@
+# Files and folders that should NOT be uploaded to EAS Build.
+# EAS Build only needs the mobile app source; the backend and ML service
+# are deployed separately on Render.
+
+backend/
+ml/
+docs/
+
+# Build test artifacts
+.expo-build-test/
+dist/
+web-build/

@@ -37,9 +37,6 @@ backend/.env
 backend/firebase-service-account.json
 backend/uploads/
 
-# sensitive config (API keys)
-src/config.js
-
 # typescript
 *.tsbuildinfo
 
