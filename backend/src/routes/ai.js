@@ -93,10 +93,16 @@ router.post('/predict/ml', requireAuth, upload.single('image'), async (req, res)
 
 router.get('/ml/health', async (req, res) => {
   try {
-    const response = await axios.get(`${ML_SERVICE_URL}/health`, { timeout: 5000 });
-    return res.json(response.data);
-  } catch {
-    return res.status(503).json({ status: 'unavailable' });
+    const response = await axios.get(`${ML_SERVICE_URL}/health`, { timeout: 30000 });
+    return res.json({ ...response.data, mlServiceUrl: ML_SERVICE_URL });
+  } catch (err) {
+    return res.status(503).json({
+      status: 'unavailable',
+      mlServiceUrl: ML_SERVICE_URL,
+      envConfigured: Boolean(process.env.ML_SERVICE_URL),
+      error: err.message,
+      code: err.code,
+    });
   }
 });
 
