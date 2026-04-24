@@ -27,7 +27,7 @@
       "bundler": "metro"
     },
     "extra": {
-      "apiBaseUrl": "https://agrismart-backend.onrender.com",
+      "apiBaseUrl": "https://agrismart-backend-xbnw.onrender.com",
       "eas": {
         "projectId": "ab7117fd-93e6-4697-a442-1c42aedf5ae5"
       }
