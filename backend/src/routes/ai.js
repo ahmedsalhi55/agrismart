@@ -20,11 +20,23 @@ async function getMLPrediction(buffer, originalName) {
 
   const response = await axios.post(`${ML_SERVICE_URL}/predict`, form, {
     headers: form.getHeaders(),
-    timeout: 60000,
+    timeout: 120000,
     maxBodyLength: Infinity,
   });
 
   return response.data;
+}
+
+function decodeBase64ImagePayload(payload) {
+  const raw = String(payload ?? '').trim();
+  if (!raw) return null;
+  const dataUrl = raw.match(/^data:image\/[\w+.-]+;base64,(.+)$/i);
+  const b64 = dataUrl ? dataUrl[1] : raw.replace(/\s/g, '');
+  try {
+    return Buffer.from(b64, 'base64');
+  } catch {
+    return null;
+  }
 }
 
 function buildDiagnosis(mlResult) {
@@ -82,6 +94,27 @@ router.post('/predict/ml', requireAuth, upload.single('image'), async (req, res)
 
   try {
     const mlResponse = await getMLPrediction(file.buffer, file.originalname);
+    if (!mlResponse.success) {
+      return res.status(500).json({ error: 'ML prediction failed' });
+    }
+    return res.json({ result: mlResponse.result });
+  } catch (err) {
+    return res.status(503).json({ error: 'ML service unavailable', details: err.message });
+  }
+});
+
+/** Same as /predict/ml but accepts JSON { imageBase64 } — avoids Android multipart quirks with Axios. */
+router.post('/predict/ml-json', requireAuth, async (req, res) => {
+  const buffer = decodeBase64ImagePayload(req.body?.imageBase64);
+  if (!buffer || buffer.length < 32) {
+    return res.status(400).json({ error: 'Missing or invalid imageBase64' });
+  }
+  if (buffer.length > 9 * 1024 * 1024) {
+    return res.status(400).json({ error: 'Image too large' });
+  }
+
+  try {
+    const mlResponse = await getMLPrediction(buffer, 'plant.jpg');
     if (!mlResponse.success) {
       return res.status(500).json({ error: 'ML prediction failed' });
     }

@@ -20,48 +20,14 @@ function isRetriableTransportError(err) {
   return false;
 }
 
-export async function analyzeImage({ uri, base64, authToken }) {
-  if (Platform.OS !== 'web' && /localhost|127\.0\.0\.1/i.test(API_BASE_URL)) {
-    throw new Error('API_BASE_URL points to localhost; use app.json extra.apiBaseUrl for device builds.');
-  }
-
-  const formData = new FormData();
-
-  if (Platform.OS === 'web' && base64) {
-    const byteChars = atob(base64);
-    const byteArray = new Uint8Array(byteChars.length);
-    for (let i = 0; i < byteChars.length; i++) {
-      byteArray[i] = byteChars.charCodeAt(i);
-    }
-    const blob = new Blob([byteArray], { type: 'image/jpeg' });
-    formData.append('image', blob, 'plant.jpg');
-  } else {
-    formData.append('image', {
-      uri,
-      type: 'image/jpeg',
-      name: 'plant.jpg',
-    });
-  }
-
-  const headers = {};
-  if (Platform.OS === 'web') {
-    headers['Content-Type'] = 'multipart/form-data';
-  }
-  if (authToken) {
-    headers.Authorization = `Bearer ${authToken}`;
-  }
-
-  const url = `${API_BASE_URL}/api/ai/predict/ml`;
+async function postMlWithRetries(postOnce) {
   const maxAttempts = 4;
   const delayBetweenMs = 8000;
   let lastError;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
-      const response = await axios.post(url, formData, {
-        headers,
-        timeout: 120000,
-      });
+      const response = await postOnce();
       const mlResult = response.data?.result;
       if (!mlResult) {
         throw new Error('ML prediction failed');
@@ -78,6 +44,46 @@ export async function analyzeImage({ uri, base64, authToken }) {
   }
 
   throw lastError;
+}
+
+export async function analyzeImage({ uri, base64, authToken }) {
+  if (Platform.OS !== 'web' && /localhost|127\.0\.0\.1/i.test(API_BASE_URL)) {
+    throw new Error('API_BASE_URL points to localhost; use app.json extra.apiBaseUrl for device builds.');
+  }
+
+  const headers = {};
+  if (authToken) {
+    headers.Authorization = `Bearer ${authToken}`;
+  }
+
+  if (Platform.OS !== 'web' && typeof base64 === 'string' && base64.length > 0) {
+    const url = `${API_BASE_URL}/api/ai/predict/ml-json`;
+    return postMlWithRetries(() =>
+      axios.post(url, { imageBase64: base64 }, { headers, timeout: 120000 })
+    );
+  }
+
+  const formData = new FormData();
+
+  if (Platform.OS === 'web' && base64) {
+    const byteChars = atob(base64);
+    const byteArray = new Uint8Array(byteChars.length);
+    for (let i = 0; i < byteChars.length; i++) {
+      byteArray[i] = byteChars.charCodeAt(i);
+    }
+    const blob = new Blob([byteArray], { type: 'image/jpeg' });
+    formData.append('image', blob, 'plant.jpg');
+    headers['Content-Type'] = 'multipart/form-data';
+  } else {
+    formData.append('image', {
+      uri,
+      type: 'image/jpeg',
+      name: 'plant.jpg',
+    });
+  }
+
+  const url = `${API_BASE_URL}/api/ai/predict/ml`;
+  return postMlWithRetries(() => axios.post(url, formData, { headers, timeout: 120000 }));
 }
 
 function buildDiagnosisFromMl(mlResult) {
