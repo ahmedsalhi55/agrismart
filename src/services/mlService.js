@@ -1,10 +1,11 @@
 import axios from 'axios';
+import { Platform } from 'react-native';
 import { API_BASE_URL } from '../config';
 
 export async function analyzeImage({ uri, base64, authToken }) {
   const formData = new FormData();
 
-  if (typeof window !== 'undefined' && base64) {
+  if (Platform.OS === 'web' && base64) {
     const byteChars = atob(base64);
     const byteArray = new Uint8Array(byteChars.length);
     for (let i = 0; i < byteChars.length; i++) {
@@ -20,14 +21,17 @@ export async function analyzeImage({ uri, base64, authToken }) {
     });
   }
 
-  const headers = { 'Content-Type': 'multipart/form-data' };
+  const headers = {};
+  if (Platform.OS === 'web') {
+    headers['Content-Type'] = 'multipart/form-data';
+  }
   if (authToken) {
     headers.Authorization = `Bearer ${authToken}`;
   }
 
   const response = await axios.post(`${API_BASE_URL}/api/ai/predict/ml`, formData, {
     headers,
-    timeout: 15000,
+    timeout: 90000,
   });
 
   const mlResult = response.data?.result;
