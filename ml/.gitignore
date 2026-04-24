@@ -1,0 +1,9 @@
+models/*.keras
+models/*.tflite
+models/*.h5
+models/training_history.png
+models/sample_predictions.png
+__pycache__/
+*.pyc
+.env
+venv/

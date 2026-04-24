@@ -1,0 +1,147 @@
+{
+  "Apple___Apple_scab": {
+    "plant": "Apple",
+    "disease": "Apple scab",
+    "is_healthy": false
+  },
+  "Apple___Black_rot": {
+    "plant": "Apple",
+    "disease": "Black rot",
+    "is_healthy": false
+  },
+  "Apple___Cedar_apple_rust": {
+    "plant": "Apple",
+    "disease": "Cedar apple rust",
+    "is_healthy": false
+  },
+  "Apple___healthy": {
+    "plant": "Apple",
+    "disease": "healthy",
+    "is_healthy": true
+  },
+  "Grape___Black_rot": {
+    "plant": "Grape",
+    "disease": "Black rot",
+    "is_healthy": false
+  },
+  "Grape___Esca_(Black_Measles)": {
+    "plant": "Grape",
+    "disease": "Esca (Black Measles)",
+    "is_healthy": false
+  },
+  "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": {
+    "plant": "Grape",
+    "disease": "Leaf blight (Isariopsis Leaf Spot)",
+    "is_healthy": false
+  },
+  "Grape___healthy": {
+    "plant": "Grape",
+    "disease": "healthy",
+    "is_healthy": true
+  },
+  "Orange___Haunglongbing_(Citrus_greening)": {
+    "plant": "Orange",
+    "disease": "Haunglongbing (Citrus greening)",
+    "is_healthy": false
+  },
+  "Peach___Bacterial_spot": {
+    "plant": "Peach",
+    "disease": "Bacterial spot",
+    "is_healthy": false
+  },
+  "Peach___healthy": {
+    "plant": "Peach",
+    "disease": "healthy",
+    "is_healthy": true
+  },
+  "Pepper___Bacterial_spot": {
+    "plant": "Pepper",
+    "disease": "Bacterial spot",
+    "is_healthy": false
+  },
+  "Pepper___healthy": {
+    "plant": "Pepper",
+    "disease": "healthy",
+    "is_healthy": true
+  },
+  "Potato___Early_blight": {
+    "plant": "Potato",
+    "disease": "Early blight",
+    "is_healthy": false
+  },
+  "Potato___Late_blight": {
+    "plant": "Potato",
+    "disease": "Late blight",
+    "is_healthy": false
+  },
+  "Potato___healthy": {
+    "plant": "Potato",
+    "disease": "healthy",
+    "is_healthy": true
+  },
+  "Tomato___Bacterial_spot": {
+    "plant": "Tomato",
+    "disease": "Bacterial spot",
+    "is_healthy": false
+  },
+  "Tomato___Early_blight": {
+    "plant": "Tomato",
+    "disease": "Early blight",
+    "is_healthy": false
+  },
+  "Tomato___Late_blight": {
+    "plant": "Tomato",
+    "disease": "Late blight",
+    "is_healthy": false
+  },
+  "Tomato___Leaf_Mold": {
+    "plant": "Tomato",
+    "disease": "Leaf Mold",
+    "is_healthy": false
+  },
+  "Tomato___Septoria_leaf_spot": {
+    "plant": "Tomato",
+    "disease": "Septoria leaf spot",
+    "is_healthy": false
+  },
+  "Tomato___Spider_mites Two-spotted_spider_mite": {
+    "plant": "Tomato",
+    "disease": "Spider mites Two",
+    "is_healthy": false
+  },
+  "Tomato___Target_Spot": {
+    "plant": "Tomato",
+    "disease": "Target Spot",
+    "is_healthy": false
+  },
+  "Tomato___Tomato_Yellow_Leaf_Curl_Virus": {
+    "plant": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus",
+    "is_healthy": false
+  },
+  "Tomato___Tomato_mosaic_virus": {
+    "plant": "Tomato",
+    "disease": "Tomato mosaic virus",
+    "is_healthy": false
+  },
+  "Tomato___healthy": {
+    "plant": "Tomato",
+    "disease": "healthy",
+    "is_healthy": true
+  },
+  "olive___Healthy": {
+    "plant": "olive",
+    "disease": "Healthy",
+    "is_healthy": true
+  },
+  "olive___aculus_olearius": {
+    "plant": "olive",
+    "disease": "aculus olearius",
+    "is_healthy": false
+  },
+  "olive___peacock_spot": {
+    "plant": "olive",
+    "disease": "peacock spot",
+    "is_healthy": false
+  }
+}

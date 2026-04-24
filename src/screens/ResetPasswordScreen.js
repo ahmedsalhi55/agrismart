@@ -1,0 +1,191 @@
+import { useState } from 'react';
+import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { PrimaryButton } from '../components/PrimaryButton';
+import { SectionHeader } from '../components/SectionHeader';
+import { useApp } from '../context/AppContext';
+import { t } from '../i18n/strings';
+import { forgotPassword, resetPassword } from '../services/api';
+import { colors } from '../theme/colors';
+import { layout } from '../theme/layout';
+import { spacing } from '../theme/spacing';
+
+export function ResetPasswordScreen({ navigation, route }) {
+  const { language } = useApp();
+  const email = route.params?.email || '';
+  const [code, setCode] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+
+  function normalizeCode(value) {
+    return String(value ?? '').replace(/\D/g, '').slice(0, 6);
+  }
+
+  function goToLogin() {
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Login' }],
+    });
+  }
+
+  const handleReset = async () => {
+    const normalizedCode = normalizeCode(code);
+    if (normalizedCode.length !== 6) {
+      setError(t(language, 'enterCode'));
+      return;
+    }
+    const meetsPasswordRules =
+      newPassword.length >= 8 && /[a-zA-Z]/.test(newPassword) && /[0-9]/.test(newPassword);
+    if (!meetsPasswordRules) {
+      setError(t(language, 'passwordTooShort'));
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError(t(language, 'passwordMismatch'));
+      return;
+    }
+    setError('');
+    setLoading(true);
+    try {
+      await resetPassword({ email, code: normalizedCode, newPassword });
+      setTimeout(goToLogin, 1800);
+      Alert.alert(
+        t(language, 'passwordChanged'),
+        t(language, 'passwordChangedBody'),
+        [{ text: 'OK', onPress: goToLogin }],
+        { cancelable: false }
+      );
+    } catch (err) {
+      const data = err?.response?.data;
+      if (data?.error === 'VALIDATION_ERROR' && data?.details?.length) {
+        setError(data.details.map((d) => d.message).join('\n'));
+      } else if (data?.error === 'Invalid or expired code') {
+        setError(t(language, 'invalidOrExpiredCode'));
+      } else if (err?.message?.includes('Network')) {
+        setError(t(language, 'networkError'));
+      } else if (data?.error) {
+        setError(data.error);
+      } else {
+        setError(t(language, 'genericError'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      await forgotPassword({ email });
+      Alert.alert(t(language, 'codeSent'), t(language, 'codeSentBody'));
+    } catch {
+      Alert.alert(t(language, 'error'), t(language, 'resendFailed'));
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <SectionHeader
+          title={t(language, 'resetTitle')}
+          subtitle={`${t(language, 'resetCodeSent')} ${email}`}
+        />
+        <View style={styles.card}>
+          <Text style={styles.label}>{t(language, 'verificationCodeLabel')}</Text>
+          <TextInput
+            value={code}
+            onChangeText={(value) => setCode(normalizeCode(value))}
+            keyboardType="number-pad"
+            maxLength={6}
+            style={[styles.input, styles.codeInput]}
+            placeholder="000000"
+            placeholderTextColor={colors.textMuted}
+          />
+          <Text style={styles.label}>{t(language, 'newPasswordLabel')}</Text>
+          <TextInput
+            value={newPassword}
+            onChangeText={setNewPassword}
+            secureTextEntry
+            style={styles.input}
+            placeholder={'\u2022'.repeat(8)}
+            placeholderTextColor={colors.textMuted}
+          />
+          <Text style={styles.label}>{t(language, 'confirmPasswordLabel')}</Text>
+          <TextInput
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            secureTextEntry
+            style={styles.input}
+            placeholder={'\u2022'.repeat(8)}
+            placeholderTextColor={colors.textMuted}
+          />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <PrimaryButton title={t(language, 'resetButton')} onPress={handleReset} disabled={loading} />
+        </View>
+        <TouchableOpacity onPress={handleResend} disabled={resending}>
+          <Text style={styles.link}>
+            {resending ? t(language, 'resending') : t(language, 'resendCode')}
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+          <Text style={styles.link}>{t(language, 'backToLogin')}</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingHorizontal: layout.screenPadding,
+    paddingVertical: layout.screenPadding,
+    gap: spacing.lg,
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: spacing.sm,
+    fontSize: 14,
+    color: colors.text,
+    backgroundColor: colors.surfaceAlt,
+  },
+  codeInput: {
+    fontSize: 24,
+    fontWeight: '700',
+    letterSpacing: 8,
+    textAlign: 'center',
+  },
+  link: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 12,
+  },
+});

@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS roles (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(50) UNIQUE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  username VARCHAR(80) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role_id INTEGER REFERENCES roles(id) ON DELETE SET NULL,
+  reset_token TEXT,
+  reset_token_expires_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS plant_reports (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  image_url TEXT NOT NULL,
+  diagnosis_json JSONB,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+INSERT INTO roles (name) VALUES ('farmer') ON CONFLICT DO NOTHING;
+INSERT INTO roles (name) VALUES ('agronomist') ON CONFLICT DO NOTHING;

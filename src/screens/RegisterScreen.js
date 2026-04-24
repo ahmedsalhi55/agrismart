@@ -1,0 +1,129 @@
+import { useState } from 'react';
+import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { PrimaryButton } from '../components/PrimaryButton';
+import { SectionHeader } from '../components/SectionHeader';
+import { useApp } from '../context/AppContext';
+import { t } from '../i18n/strings';
+import { registerUser } from '../services/api';
+import { colors } from '../theme/colors';
+import { layout } from '../theme/layout';
+import { spacing } from '../theme/spacing';
+
+export function RegisterScreen({ navigation }) {
+  const { language } = useApp();
+  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleRegister = async () => {
+    setError('');
+    setLoading(true);
+    try {
+      await registerUser({ email: email.trim(), username: username.trim(), password });
+      navigation.navigate('Login');
+    } catch (err) {
+      const data = err?.response?.data;
+      if (data?.error === 'VALIDATION_ERROR' && data?.details?.length) {
+        const messages = data.details.map((d) => d.message);
+        setError(messages.join('\n'));
+      } else if (data?.error) {
+        setError(data.error);
+      } else if (err?.message?.includes('Network')) {
+        setError(t(language, 'networkError'));
+      } else {
+        setError(t(language, 'registerFailed'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <SectionHeader title={t(language, 'registerTitle')} subtitle={t(language, 'registerSubtitle')} />
+        <View style={styles.card}>
+          <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
+          <TextInput
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            style={styles.input}
+            placeholder="ex: farmer@mail.com"
+            placeholderTextColor={colors.textMuted}
+          />
+          <Text style={styles.label}>{t(language, 'usernameLabel')}</Text>
+          <TextInput
+            value={username}
+            onChangeText={setUsername}
+            style={styles.input}
+            placeholder="ex: taha"
+            placeholderTextColor={colors.textMuted}
+          />
+          <Text style={styles.label}>{t(language, 'passwordLabel')}</Text>
+          <TextInput
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            style={styles.input}
+            placeholder={'\u2022'.repeat(8)}
+            placeholderTextColor={colors.textMuted}
+          />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+          <PrimaryButton title={t(language, 'registerButton')} onPress={handleRegister} disabled={loading} />
+        </View>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Text style={styles.link}>{t(language, 'alreadyHaveAccount')}</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  content: {
+    paddingHorizontal: layout.screenPadding,
+    paddingVertical: layout.screenPadding,
+    gap: spacing.lg,
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+  },
+  card: {
+    backgroundColor: colors.surface,
+    borderRadius: 16,
+    padding: spacing.lg,
+    gap: spacing.sm,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  label: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 12,
+    padding: spacing.sm,
+    fontSize: 14,
+    color: colors.text,
+    backgroundColor: colors.surfaceAlt,
+  },
+  link: {
+    color: colors.primary,
+    fontWeight: '700',
+  },
+  error: {
+    color: colors.danger,
+    fontSize: 12,
+  },
+});
