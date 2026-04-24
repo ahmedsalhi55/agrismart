@@ -202,6 +202,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.md,
+    alignItems: 'stretch',
     justifyContent: 'space-between',
   },
   quickItem: {
@@ -213,6 +214,9 @@ const styles = StyleSheet.create({
   quickCard: {
     alignItems: 'flex-start',
     gap: spacing.sm,
+    flex: 1,
+    minHeight: 110,
+    justifyContent: 'flex-start',
   },
   quickLabel: {
     fontSize: 14,
