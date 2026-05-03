@@ -26,6 +26,15 @@ function handleValidationErrors(req, res, next) {
   next();
 }
 
+/** Postgres unique violation: distinguish email vs username (same error code for both). */
+function duplicateFieldFromPgError(error) {
+  const constraint = String(error?.constraint ?? '');
+  const detail = String(error?.detail ?? '');
+  if (constraint.includes('email') || /\(email\)=/i.test(detail)) return 'email';
+  if (constraint.includes('username') || /\(username\)=/i.test(detail)) return 'username';
+  return null;
+}
+
 const registerRules = [
   body('email').isEmail().withMessage('Invalid email format').normalizeEmail(),
   body('username')
@@ -81,7 +90,11 @@ router.post('/register', registerRules, handleValidationErrors, async (req, res)
     return res.json({ user: result.rows[0] });
   } catch (error) {
     if (error.code === '23505') {
-      return res.status(400).json({ error: 'Email or username already exists' });
+      const duplicateField = duplicateFieldFromPgError(error);
+      return res.status(400).json({
+        error: 'Email or username already exists',
+        duplicateField,
+      });
     }
     console.error('Register error:', error.message);
     return res.status(500).json({ error: 'Server error' });
@@ -127,8 +140,10 @@ router.post('/password/forgot', forgotRules, handleValidationErrors, async (req,
       expiresAt: timing?.reset_token_expires_at,
       serverNow: timing?.server_now,
     });
-    await sendResetEmail(email, code);
-    return res.json({ ok: true });
+    res.json({ ok: true });
+    void sendResetEmail(email, code).catch((err) => {
+      console.error('Forgot password: email send failed', err.message);
+    });
   } catch (error) {
     console.error('Forgot password error:', error.message);
     return res.status(500).json({ error: 'Server error' });

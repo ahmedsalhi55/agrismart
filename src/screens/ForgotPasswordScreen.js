@@ -29,7 +29,10 @@ export function ForgotPasswordScreen({ navigation }) {
       const data = err?.response?.data;
       if (data?.error === 'VALIDATION_ERROR' && data?.details?.length) {
         setError(data.details.map((d) => d.message).join('\n'));
-      } else if (err?.message?.includes('Network')) {
+      } else if (
+        err?.message?.includes('Network') ||
+        err?.code === 'ECONNABORTED'
+      ) {
         setError(t(language, 'networkError'));
       } else if (data?.error) {
         setError(data.error);

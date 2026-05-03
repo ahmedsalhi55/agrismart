@@ -1,0 +1,41 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle stickman
+
+actor User
+
+rectangle "AgriSmart Mobile App" {
+  usecase "Register account" as UC1
+  usecase "Log in" as UC2
+  usecase "Reset forgotten password" as UC3
+  usecase "Change app language\n(Arabic/French)" as UC4
+  usecase "Capture plant photo" as UC5
+  usecase "Select plant photo\nfrom gallery" as UC6
+  usecase "Start AI diagnosis" as UC7
+  usecase "View diagnosis result" as UC8
+  usecase "Save diagnosis to history" as UC9
+  usecase "View diagnosis history" as UC10
+  usecase "Open plant care guides" as UC11
+  usecase "View guide details" as UC12
+  usecase "Retry diagnosis when\nerror or timeout" as UC13
+  usecase "Log out" as UC14
+}
+
+User --> UC1
+User --> UC2
+User --> UC3
+User --> UC4
+User --> UC5
+User --> UC6
+User --> UC7
+User --> UC8
+User --> UC9
+User --> UC10
+User --> UC11
+User --> UC12
+User --> UC13
+User --> UC14
+@enduml
+

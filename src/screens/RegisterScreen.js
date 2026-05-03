@@ -28,6 +28,10 @@ export function RegisterScreen({ navigation }) {
       if (data?.error === 'VALIDATION_ERROR' && data?.details?.length) {
         const messages = data.details.map((d) => d.message);
         setError(messages.join('\n'));
+      } else if (data?.duplicateField === 'email') {
+        setError(t(language, 'duplicateEmail'));
+      } else if (data?.duplicateField === 'username') {
+        setError(t(language, 'duplicateUsername'));
       } else if (data?.error) {
         setError(data.error);
       } else if (err?.message?.includes('Network')) {

@@ -3,17 +3,40 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT || 587),
-  secure: false,
-  auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
-  },
-});
+const isProduction = process.env.NODE_ENV === 'production';
+
+function smtpCredentialsPresent() {
+  return Boolean(
+    String(process.env.SMTP_HOST || '').trim() &&
+      String(process.env.SMTP_USER || '').trim() &&
+      String(process.env.SMTP_PASS || '').trim()
+  );
+}
 
 export async function sendResetEmail(to, code) {
+  if (!smtpCredentialsPresent()) {
+    if (isProduction) {
+      throw new Error('SMTP is not configured');
+    }
+    console.warn(
+      `[email:dev] SMTP_HOST / SMTP_USER / SMTP_PASS missing — not sending mail. Reset code for ${to}: ${code}`
+    );
+    return;
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: false,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 10000,
+  });
+
   const from = process.env.SMTP_FROM || 'AgriSmart <no-reply@agrismart.tn>';
   await transporter.sendMail({
     from,

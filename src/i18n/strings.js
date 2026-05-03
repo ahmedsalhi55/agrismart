@@ -84,6 +84,10 @@ export const strings = {
     registerButton: '\u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062d\u0633\u0627\u0628',
     alreadyHaveAccount: '\u0644\u062f\u064a\u0651 \u062d\u0633\u0627\u0628 \u0628\u0627\u0644\u0641\u0639\u0644',
     registerFailed: '\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u0633\u062c\u064a\u0644.',
+    duplicateEmail:
+      '\u0647\u0630\u0627 \u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0645\u0633\u062c\u0651\u0644 \u0645\u0633\u0628\u0642\u064b\u0627.',
+    duplicateUsername:
+      '\u0647\u0630\u0627 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0645\u0633\u062a\u062e\u062f\u0645 \u0628\u0627\u0644\u0641\u0639\u0644. \u0627\u062e\u062a\u0631 \u0627\u0633\u0645\u064b\u0627 \u0622\u062e\u0631.',
     forgotTitle: '\u0646\u0633\u064a\u062a \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631',
     forgotSubtitle: '\u0623\u062f\u062e\u0644 \u0628\u0631\u064a\u062f\u0643 \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a \u0644\u062a\u0644\u0642\u064a \u0631\u0645\u0632 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646.',
     sendCodeButton: '\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0631\u0645\u0632',
@@ -195,6 +199,8 @@ export const strings = {
     registerButton: 'Cr\u00e9er le compte',
     alreadyHaveAccount: "J'ai d\u00e9j\u00e0 un compte",
     registerFailed: 'Inscription impossible.',
+    duplicateEmail: 'Cette adresse e-mail est d\u00e9j\u00e0 utilis\u00e9e.',
+    duplicateUsername: "Ce nom d'utilisateur est d\u00e9j\u00e0 pris. Choisissez-en un autre.",
     forgotTitle: 'Mot de passe oubli\u00e9',
     forgotSubtitle: 'Entrez votre email pour recevoir un code de r\u00e9initialisation.',
     sendCodeButton: 'Envoyer le code',

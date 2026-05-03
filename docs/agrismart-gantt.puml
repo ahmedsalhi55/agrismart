@@ -1,0 +1,89 @@
+@startgantt
+title Diagramme de Gantt — Projet AgriSmart
+language fr
+printscale weekly
+
+' Apparence proche de l'exemple
+skinparam shadowing false
+skinparam gantt {
+  FontName Arial
+  FontSize 12
+  BarColor #7FB36A
+  TaskBorderColor #5D8E4C
+  TaskBackgroundColor #7FB36A
+  MilestoneBackgroundColor #5DA2FF
+  MilestoneBorderColor #3D7ED6
+}
+
+' Calendrier global (ajuste la date si besoin)
+Project starts 2026-01-20
+
+' =========================
+' Phase 1 : cadrage & étude
+' =========================
+[Revue de la littérature] as [LIT] lasts 10 weeks
+[Proposition de projet] as [PROP] lasts 1 weeks
+[PROP] starts at [LIT]'s start and is colored in #F28C8C
+[Soumission proposition (deadline)] as [D1] happens at [PROP]'s end and is colored in #E00000
+
+[Formation sur les modèles IA] as [FORM] lasts 5 weeks
+[FORM] starts at [LIT]'s start
+
+' =========================
+' Phase 2 : conception & dev
+' =========================
+[Conception UI/UX] as [UIUX] lasts 3 weeks
+[UIUX] starts at [FORM]'s end
+
+[Élaboration du modèle] as [MODEL] lasts 6 weeks
+[MODEL] starts at [FORM]'s end
+
+[Développement du serveur d'applications] as [BACK] lasts 3 weeks
+[BACK] starts at [UIUX]'s start
+
+[Développement de l'application mobile] as [MOB] lasts 6 weeks
+[MOB] starts at [BACK]'s end
+
+[Rapport intermédiaire] as [MIDREP] lasts 1 weeks
+[MIDREP] starts at [MODEL]'s end and is colored in #F28C8C
+[Soumission rapport intermédiaire (deadline)] as [D2] happens at [MIDREP]'s end and is colored in #E00000
+
+[Jalon : Étape 1 terminée] as [M1] happens at [MIDREP]'s end
+
+' =========================
+' Phase 3 : amélioration
+' =========================
+[Amélioration du modèle] as [IMPROVE] lasts 4 weeks
+[IMPROVE] starts at [M1]'s end
+
+[Ajout de nouvelles fonctionnalités] as [FEAT] lasts 5 weeks
+[FEAT] starts at [IMPROVE]'s end
+[Jalon : Étape 2 terminée] as [M2] happens at [FEAT]'s end
+
+[Tests & validation] as [TEST] lasts 3 weeks
+[TEST] starts at [FEAT]'s end
+
+' =========================
+' Phase 4 : rédaction & fin
+' =========================
+[Rédaction de la thèse] as [THESIS] lasts 8 weeks
+[THESIS] starts at [M1]'s end
+
+[Rapport final] as [FINAL] lasts 1 weeks
+[FINAL] starts at [THESIS]'s end and is colored in #F28C8C
+[Soumission finale (deadline)] as [D3] happens at [FINAL]'s end and is colored in #E00000
+
+[Présentation de démonstration] as [DEMO] lasts 1 weeks
+[DEMO] starts at [D3]'s end
+[Date de démonstration (deadline)] as [D4] happens at [DEMO]'s end and is colored in #E00000
+
+' Légende
+legend
+  |= Couleur |= Signification |
+  |<#7FB36A> Vert | Tâche planifiée |
+  |<#5DA2FF> Bleu | Jalon |
+  |<#E00000> Rouge | Deadline |
+  |<#F28C8C> Rose | Soumission de rapport |
+endlegend
+
+@endgantt

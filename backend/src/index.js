@@ -9,6 +9,10 @@ import { authLimiter, aiLimiter } from './middleware/rateLimit.js';
 dotenv.config();
 
 const app = express();
+
+// Render (and other reverse proxies) set X-Forwarded-For; required for express-rate-limit + trust proxy settings.
+app.set('trust proxy', 1);
+
 const PORT = process.env.PORT || 4000;
 
 app.use(cors());

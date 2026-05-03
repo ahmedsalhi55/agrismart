@@ -1,9 +1,10 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
 
+/** Auth-only client. Forgot-password waits on DB + SMTP; Render cold start can add tens of seconds. */
 export const api = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 20000,
+  timeout: 45000,
 });
 
 export async function registerUser({ email, username, password }) {
@@ -17,7 +18,7 @@ export async function loginUser({ email, password }) {
 }
 
 export async function forgotPassword({ email }) {
-  const response = await api.post('/api/auth/password/forgot', { email });
+  const response = await api.post('/api/auth/password/forgot', { email }, { timeout: 120000 });
   return response.data;
 }
 
