@@ -150,15 +150,17 @@ export function ResultScreen({ navigation, route }) {
     const details =
       errorMessage === 'RATE_LIMIT'
         ? `\n${t(language, 'rateLimit')}`
-        : errorCode === 'network'
-          ? `\n${t(language, 'analysisErrorNetwork')}`
-          : errorCode === 'timeout'
-            ? `\n${t(language, 'analysisErrorTimeout')}`
-            : errorCode === 'http'
-              ? `\n${t(language, 'analysisErrorHttp')}`
-              : errorMessage
-                ? `\n${errorMessage}`
-                : '';
+        : errorCode === 'invalid_leaf'
+          ? `\n${t(language, 'predictInvalidLeaf')}`
+          : errorCode === 'network'
+            ? `\n${t(language, 'analysisErrorNetwork')}`
+            : errorCode === 'timeout'
+              ? `\n${t(language, 'analysisErrorTimeout')}`
+              : errorCode === 'http'
+                ? `\n${t(language, 'analysisErrorHttp')}`
+                : errorMessage
+                  ? `\n${errorMessage}`
+                  : '';
     return (
       <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.stackRoot}>

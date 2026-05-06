@@ -27,6 +27,17 @@ async function getMLPrediction(buffer, originalName) {
   return response.data;
 }
 
+async function postMlServicePredictRaw(buffer, originalName) {
+  const form = new FormData();
+  form.append('image', buffer, { filename: originalName || 'plant.jpg' });
+  return axios.post(`${ML_SERVICE_URL}/predict`, form, {
+    headers: form.getHeaders(),
+    timeout: 120000,
+    maxBodyLength: Infinity,
+    validateStatus: () => true,
+  });
+}
+
 function decodeBase64ImagePayload(payload) {
   const raw = String(payload ?? '').trim();
   if (!raw) return null;
@@ -93,11 +104,17 @@ router.post('/predict/ml', requireAuth, upload.single('image'), async (req, res)
   }
 
   try {
-    const mlResponse = await getMLPrediction(file.buffer, file.originalname);
-    if (!mlResponse.success) {
-      return res.status(500).json({ error: 'ML prediction failed' });
+    const mlRes = await postMlServicePredictRaw(file.buffer, file.originalname);
+    if (mlRes.status === 400 && mlRes.data?.valid === false) {
+      return res.status(400).json(mlRes.data);
     }
-    return res.json({ result: mlResponse.result });
+    if (mlRes.status !== 200) {
+      return res.status(503).json({ error: 'ML service error', details: mlRes.data });
+    }
+    if (!mlRes.data?.success) {
+      return res.status(503).json({ error: 'ML service error', details: mlRes.data });
+    }
+    return res.json({ result: mlRes.data.result });
   } catch (err) {
     return res.status(503).json({ error: 'ML service unavailable', details: err.message });
   }
@@ -114,11 +131,17 @@ router.post('/predict/ml-json', requireAuth, async (req, res) => {
   }
 
   try {
-    const mlResponse = await getMLPrediction(buffer, 'plant.jpg');
-    if (!mlResponse.success) {
-      return res.status(500).json({ error: 'ML prediction failed' });
+    const mlRes = await postMlServicePredictRaw(buffer, 'plant.jpg');
+    if (mlRes.status === 400 && mlRes.data?.valid === false) {
+      return res.status(400).json(mlRes.data);
     }
-    return res.json({ result: mlResponse.result });
+    if (mlRes.status !== 200) {
+      return res.status(503).json({ error: 'ML service error', details: mlRes.data });
+    }
+    if (!mlRes.data?.success) {
+      return res.status(503).json({ error: 'ML service error', details: mlRes.data });
+    }
+    return res.json({ result: mlRes.data.result });
   } catch (err) {
     return res.status(503).json({ error: 'ML service unavailable', details: err.message });
   }

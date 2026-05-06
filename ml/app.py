@@ -25,6 +25,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "scripts"))
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
+# Leaf pre-check — ml/scripts/leaf_validation.py
+from leaf_validation import passes_leaf_precheck
+
 app = Flask(__name__)
 CORS(app)
 
@@ -112,6 +115,8 @@ def predict():
 
     try:
         image_bytes = file.read()
+        if not passes_leaf_precheck(image_bytes):
+            return jsonify({"valid": False, "message": "Veuillez photographier une feuille de plante valide."}), 400
         result = p.predict(image_bytes, top_k=5)
 
         return jsonify({

@@ -20,6 +20,9 @@ function isRetriableTransportError(err) {
   return false;
 }
 
+/** Axios keeps the full response when validateStatus allows non-2xx (required for HTTP 400 leaf validation). */
+const ML_AXIOS_COMMON = { validateStatus: () => true, timeout: 120000 };
+
 async function postMlWithRetries(postOnce) {
   const maxAttempts = 4;
   const delayBetweenMs = 8000;
@@ -28,12 +31,31 @@ async function postMlWithRetries(postOnce) {
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
       const response = await postOnce();
-      const mlResult = response.data?.result;
-      if (!mlResult) {
-        throw new Error('ML prediction failed');
+
+      if (response.status === 400 && response.data?.valid === false) {
+        const err = new Error('Invalid leaf image');
+        err.isLeafValidation = true;
+        err.mlErrorBody = response.data;
+        throw err;
       }
-      return buildDiagnosisFromMl(mlResult);
+
+      const mlResult = response.data?.result;
+      if (response.status === 200 && mlResult) {
+        return buildDiagnosisFromMl(mlResult);
+      }
+
+      const fail = new Error('ML prediction failed');
+      fail.response = response;
+      lastError = fail;
+      if (attempt < maxAttempts && isRetriableTransportError(fail)) {
+        await sleep(delayBetweenMs);
+        continue;
+      }
+      throw fail;
     } catch (err) {
+      if (err?.isLeafValidation) {
+        throw err;
+      }
       lastError = err;
       if (attempt < maxAttempts && isRetriableTransportError(err)) {
         await sleep(delayBetweenMs);
@@ -59,7 +81,7 @@ export async function analyzeImage({ uri, base64, authToken }) {
   if (Platform.OS !== 'web' && typeof base64 === 'string' && base64.length > 0) {
     const url = `${API_BASE_URL}/api/ai/predict/ml-json`;
     return postMlWithRetries(() =>
-      axios.post(url, { imageBase64: base64 }, { headers, timeout: 120000 })
+      axios.post(url, { imageBase64: base64 }, { ...ML_AXIOS_COMMON, headers })
     );
   }
 
@@ -83,7 +105,7 @@ export async function analyzeImage({ uri, base64, authToken }) {
   }
 
   const url = `${API_BASE_URL}/api/ai/predict/ml`;
-  return postMlWithRetries(() => axios.post(url, formData, { headers, timeout: 120000 }));
+  return postMlWithRetries(() => axios.post(url, formData, { ...ML_AXIOS_COMMON, headers }));
 }
 
 function buildDiagnosisFromMl(mlResult) {

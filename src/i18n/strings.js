@@ -321,6 +321,16 @@ export const strings = {
   },
 };
 
+/** Bilingual copy for leaf validation (see t(lang, 'predictInvalidLeaf')). */
+export const predictInvalidLeaf = {
+  fr: 'Veuillez photographier une feuille de plante valide.',
+  ar: 'يرجى التقاط صورة لورقة نبات صالحة.',
+};
+
 export function t(language, key) {
+  if (key === 'predictInvalidLeaf') {
+    const lang = language === 'ar' ? 'ar' : 'fr';
+    return predictInvalidLeaf[lang] || predictInvalidLeaf.fr;
+  }
   return strings[language]?.[key] || strings.fr[key] || key;
 }
