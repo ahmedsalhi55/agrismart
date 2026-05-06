@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card } from './Card';
 import { WEATHER_COORDS_CACHE_KEY, WEATHER_UI_CACHE_KEY } from '../constants/weatherKeys';
 import { OPEN_WEATHER_MAP_API_KEY } from '../config';
+import { t } from '../i18n/strings';
 import { formatForecastItemDateLabel } from '../services/weatherService';
 import {
   registerWeatherBackgroundFetchAsync,
@@ -28,6 +29,39 @@ import {
 } from '../services/weatherPoll';
 import { colors } from '../theme/colors';
 import { spacing } from '../theme/spacing';
+
+/**
+ * Web: browser Geolocation. Native: assumes foreground location permission is already granted.
+ * @returns {Promise<{ coords: { latitude: number; longitude: number } }>}
+ */
+function getLocation() {
+  if (Platform.OS === 'web') {
+    return new Promise((resolve, reject) => {
+      if (typeof navigator === 'undefined' || !navigator.geolocation?.getCurrentPosition) {
+        reject(new Error('Geolocation not supported'));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          resolve({
+            coords: {
+              latitude: position.coords.latitude,
+              longitude: position.coords.longitude,
+            },
+          });
+        },
+        reject,
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 20000 }
+      );
+    });
+  }
+  return Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }).then((pos) => ({
+    coords: {
+      latitude: pos.coords.latitude,
+      longitude: pos.coords.longitude,
+    },
+  }));
+}
 
 /** @typedef {{ dt?: number; main?: { temp?: number }; weather?: Array<{ icon?: string }>; dt_txt?: string }} ForecastItem */
 
@@ -55,7 +89,10 @@ function uiPayloadToSnapshot(parsed, lang) {
 
 export function WeatherWidget({ language }) {
   const lang = language === 'ar' ? 'ar' : 'fr';
-  const [hidden, setHidden] = useState(Platform.OS === 'web');
+  const [blockedReason, setBlockedReason] = useState(() => {
+    if (!OPEN_WEATHER_MAP_API_KEY) return 'no_key';
+    return null;
+  });
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [snapshot, setSnapshot] = useState(null);
@@ -80,9 +117,28 @@ export function WeatherWidget({ language }) {
   }, [lang]);
 
   const refreshFromNetwork = useCallback(async () => {
-    if (!OPEN_WEATHER_MAP_API_KEY || Platform.OS === 'web') return;
+    if (!OPEN_WEATHER_MAP_API_KEY) return;
 
     await readCacheIntoState();
+
+    if (Platform.OS === 'web') {
+      try {
+        setBusy(true);
+        setBlockedReason(null);
+        const pos = await getLocation();
+        await AsyncStorage.setItem(
+          WEATHER_COORDS_CACHE_KEY,
+          JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude })
+        );
+        await runWeatherPollOnce({ languageHint: lang, skipAlerts: true });
+      } catch {
+        setBlockedReason('no_location');
+      } finally {
+        setBusy(false);
+        await readCacheIntoState();
+      }
+      return;
+    }
 
     let locGranted = false;
     const locExisting = await Location.getForegroundPermissionsAsync();
@@ -101,13 +157,13 @@ export function WeatherWidget({ language }) {
     }
 
     if (!locGranted) {
-      setHidden(true);
+      setBlockedReason('no_location');
       await setWeatherBackgroundDisabledAsync(true);
       await unregisterWeatherBackgroundFetchAsync();
       return;
     }
 
-    setHidden(false);
+    setBlockedReason(null);
     if (!notifGranted) {
       await setWeatherBackgroundDisabledAsync(true);
       await unregisterWeatherBackgroundFetchAsync();
@@ -115,7 +171,7 @@ export function WeatherWidget({ language }) {
 
     try {
       setBusy(true);
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      const pos = await getLocation();
       await AsyncStorage.setItem(
         WEATHER_COORDS_CACHE_KEY,
         JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude })
@@ -142,10 +198,13 @@ export function WeatherWidget({ language }) {
 
   useFocusEffect(
     useCallback(() => {
-      if (!OPEN_WEATHER_MAP_API_KEY || Platform.OS === 'web') {
-        setHidden(true);
+      if (!OPEN_WEATHER_MAP_API_KEY) {
+        setBlockedReason('no_key');
         unregisterWeatherBackgroundFetchAsync().catch(() => {});
         return;
+      }
+      if (Platform.OS === 'web') {
+        unregisterWeatherBackgroundFetchAsync().catch(() => {});
       }
       refreshFromNetwork().catch(() => {});
     }, [refreshFromNetwork])
@@ -153,7 +212,23 @@ export function WeatherWidget({ language }) {
 
   const onToggleExpand = useCallback(() => setExpanded((e) => !e), []);
 
-  if (hidden) return null;
+  const blockedMessageKey =
+    blockedReason === 'no_key'
+      ? 'weatherBlockedNoKey'
+      : blockedReason === 'no_location'
+        ? 'weatherBlockedNoLocation'
+        : null;
+
+  if (blockedMessageKey) {
+    return (
+      <Card style={[styles.card, styles.cardBlocked]}>
+        <View style={[styles.mainRow, styles.blockedRow]}>
+          <Ionicons name="partly-sunny-outline" size={36} color={colors.textMuted} />
+          <Text style={[styles.blockedBody, textAlignStyle]}>{t(lang, blockedMessageKey)}</Text>
+        </View>
+      </Card>
+    );
+  }
 
   const iconUri = snapshot?.icon ? `https://openweathermap.org/img/wn/${snapshot.icon}@2x.png` : null;
   const temp =
@@ -217,6 +292,22 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 4,
     borderColor: '#CFE4CF',
     backgroundColor: colors.surfaceAlt,
+  },
+  cardBlocked: {
+    opacity: 0.95,
+    borderStyle: 'dashed',
+    borderColor: colors.border,
+  },
+  blockedRow: {
+    alignItems: 'flex-start',
+    gap: 12,
+  },
+  blockedBody: {
+    flex: 1,
+    fontSize: 13,
+    lineHeight: 19,
+    fontWeight: '600',
+    color: colors.textMuted,
   },
   mainRow: {
     flexDirection: 'row',

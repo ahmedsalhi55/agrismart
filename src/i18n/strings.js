@@ -46,6 +46,12 @@ export const strings = {
     weatherTapForecast:
       '\u0627\u0636\u063a\u0637 \u0644\u0639\u0631\u0636 \u0627\u0644\u062a\u0648\u0642\u0639 \u0644\u0634\u0628\u0639 \u0623\u064a\u0627\u0645',
     weatherForecastEmpty: '\u0644\u0627 \u062a\u062a\u0648\u0641\u0631 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0637\u0642\u0633.',
+    weatherBlockedWeb:
+      '\u0627\u0644\u0637\u0642\u0633 \u0627\u0644\u0645\u062d\u0644\u064a \u063a\u064a\u0631 \u0645\u062a\u0648\u0641\u0631 \u0639\u0644\u0649 \u0627\u0644\u0648\u064a\u0628. \u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0639\u0644\u0649 \u0627\u0644\u0647\u0627\u062a\u0641.',
+    weatherBlockedNoKey:
+      '\u0627\u0644\u0637\u0642\u0633 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d. \u0623\u0636\u0641 OPENWEATHERMAP_API_KEY \u0648 EXPO_PUBLIC_OPENWEATHERMAP_API_KEY (\u0646\u0641\u0633 \u0627\u0644\u0642\u064a\u0645\u0629 \u0644\u0644\u0648\u064a\u0628) \u0641\u064a .env\u060c \u062b\u0645 \u0623\u0639\u062f \u062a\u0634\u063a\u064a\u0644 Expo.',
+    weatherBlockedNoLocation:
+      '\u0644\u0639\u0631\u0636 \u0627\u0644\u0637\u0642\u0633\u060c \u0627\u0633\u0645\u062d \u0644\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0645\u0648\u0642\u0639\u0643 \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u062c\u0647\u0627\u0632 (\u0623\u0648 \u0645\u0646 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642).',
     weatherAlertTitle: '\u0625\u0631\u0634\u0627\u062f \u0632\u0631\u0627\u0639\u064a \u0644\u0644\u0637\u0642\u0633',
     alertWeatherRainIrrigate:
       '\u0633\u062a\u0628\u0646\u0649 \u0634\u064a\u0621 \u0645\u0637\u0631\u064a\u061b \u0642\u0644\u0651\u0644 \u0627\u0644\u0631\u064a.',
@@ -203,6 +209,12 @@ export const strings = {
     weatherSectionTitle: 'M\u00e9t\u00e9o locale',
     weatherTapForecast: 'Touchez pour les 3 prochains jours',
     weatherForecastEmpty: 'Pas de donn\u00e9es m\u00e9t\u00e9o disponibles.',
+    weatherBlockedWeb:
+      'La m\u00e9t\u00e9o locale ne fonctionne pas sur le navigateur Web. Utilisez l\u2019application sur mobile.',
+    weatherBlockedNoKey:
+      'M\u00e9t\u00e9o indisponible. Dans .env \u00e0 la racine, ajoutez OPENWEATHERMAP_API_KEY et EXPO_PUBLIC_OPENWEATHERMAP_API_KEY (m\u00eame cl\u00e9 pour le Web avec Metro), puis red\u00e9marrez Expo.',
+    weatherBlockedNoLocation:
+      'Pour afficher la m\u00e9t\u00e9o locale, autorisez l\u2019acc\u00e8s \u00e0 la position dans les r\u00e9glages du t\u00e9l\u00e9phone ou de l\u2019application.',
     weatherAlertTitle: 'Conseil agricole m\u00e9t\u00e9o',
     alertWeatherRainIrrigate: "Pluie pr\u00e9vue — r\u00e9duisez l\u2019irrigation.",
     alertWeatherHeatStress: 'Risque de stress thermique pour vos cultures.',
