@@ -11,9 +11,9 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     mask_green = cv2.inRange(hsv, np.array([25, 40, 40]), np.array([90, 255, 255]))
     mask_yellow = cv2.inRange(hsv, np.array([15, 40, 40]), np.array([35, 255, 255]))
-    mask_brown = cv2.inRange(hsv, np.array([5, 30, 30]), np.array([20, 200, 150]))
+    mask_brown = cv2.inRange(hsv, np.array([8, 60, 40]), np.array([18, 180, 120]))
     combined = mask_green | mask_yellow | mask_brown
-    color_pass = (np.sum(combined > 0) / combined.size) >= 0.15
+    color_pass = (np.sum(combined > 0) / combined.size) >= 0.20
 
     # --- Shape check ---
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -29,4 +29,4 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
             circularity = (4 * np.pi * area) / (perimeter ** 2)
             shape_pass = 0.1 < circularity < 0.85
 
-    return color_pass or shape_pass
+    return color_pass and shape_pass
