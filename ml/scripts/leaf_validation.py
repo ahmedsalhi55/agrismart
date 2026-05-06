@@ -10,17 +10,27 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
     # --- Color check ---
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     s_chan = hsv[:, :, 1]
-    # Nearly achromatic images (UI placeholders, gray panels) stay at S≈0; sparse
-    # noise / JPEG can still trip HSV masks without real plant pigment — require a
-    # strong saturation tail in the frame.
-    if float(np.percentile(s_chan, 95)) < 40.0:
+    v_chan = hsv[:, :, 2]
+    # Grayscale / marble / UI grays stay at S≈0 on almost all pixels. Sharp gray↔black
+    # edges falsely spike chroma in BGR→HSV, so p95(S) alone is not reliable — require
+    # broad vivid color (mean S + share of pixels with S>=45) on visible pixels (V>38).
+    valid = v_chan > 38
+    n_pix = int(img.shape[0] * img.shape[1])
+    n_valid = int(np.count_nonzero(valid))
+    if n_valid < max(64, int(0.05 * n_pix)):
         color_pass = False
     else:
-        mask_green = cv2.inRange(hsv, np.array([25, 40, 40]), np.array([90, 255, 255]))
-        mask_yellow = cv2.inRange(hsv, np.array([15, 40, 40]), np.array([35, 255, 255]))
-        mask_brown = cv2.inRange(hsv, np.array([8, 60, 40]), np.array([18, 180, 120]))
-        combined = mask_green | mask_yellow | mask_brown
-        color_pass = (np.sum(combined > 0) / combined.size) >= 0.20
+        s_vis = s_chan[valid]
+        mean_s_vis = float(np.mean(s_vis))
+        frac_vivid = float(np.count_nonzero(s_vis >= 45)) / float(s_vis.size)
+        if mean_s_vis < 24.0 or frac_vivid < 0.10:
+            color_pass = False
+        else:
+            mask_green = cv2.inRange(hsv, np.array([25, 40, 40]), np.array([90, 255, 255]))
+            mask_yellow = cv2.inRange(hsv, np.array([15, 40, 40]), np.array([35, 255, 255]))
+            mask_brown = cv2.inRange(hsv, np.array([8, 60, 40]), np.array([18, 180, 120]))
+            combined = mask_green | mask_yellow | mask_brown
+            color_pass = (np.sum(combined > 0) / combined.size) >= 0.20
 
     # --- Shape check ---
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
