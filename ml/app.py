@@ -28,6 +28,8 @@ from flask_cors import CORS
 # Leaf pre-check — ml/scripts/leaf_validation.py
 from leaf_validation import passes_leaf_precheck
 
+print("✅ leaf_validation loaded")
+
 app = Flask(__name__)
 CORS(app)
 
@@ -114,9 +116,12 @@ def predict():
         }), 503
 
     try:
+        # 1. Read image bytes from request (multipart field name: "image")
         image_bytes = file.read()
+        # 2. Leaf pre-check — ml/scripts/leaf_validation.py
         if not passes_leaf_precheck(image_bytes):
             return jsonify({"valid": False, "message": "Veuillez photographier une feuille de plante valide."}), 400
+        # 3. Only reaches here if leaf check passes
         result = p.predict(image_bytes, top_k=5)
 
         return jsonify({

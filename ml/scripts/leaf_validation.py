@@ -3,6 +3,7 @@ import numpy as np
 
 
 def passes_leaf_precheck(image_bytes: bytes) -> bool:
+    print("🔍 precheck running")
     img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         return False
