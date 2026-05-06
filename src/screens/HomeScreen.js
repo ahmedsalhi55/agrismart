@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { SectionHeader } from '../components/SectionHeader';
+import { WeatherWidget } from '../components/WeatherWidget';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { colors } from '../theme/colors';
@@ -50,6 +51,9 @@ export function HomeScreen() {
           </View>
         </View>
       </Card>
+
+      <SectionHeader title={t(language, 'weatherSectionTitle')} align={align} />
+      <WeatherWidget language={language} />
 
       <Card style={styles.card}>
         <SectionHeader title={t(language, 'languageLabel')} align={align} />

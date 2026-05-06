@@ -42,7 +42,26 @@ export const strings = {
     guidesSubtitle: '\u0645\u0639\u0627\u0631\u0641 \u0645\u062d\u0644\u064a\u0629 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u062f\u0648\u0646 \u0625\u0646\u062a\u0631\u0646\u062a.',
     smartAlerts: '\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0630\u0643\u064a\u0629',
     alertsSubtitle: '\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0627\u0644\u0637\u0642\u0633 \u0648\u0627\u0644\u0623\u0645\u0631\u0627\u0636 \u062c\u0627\u0647\u0632\u0629 \u0644\u0644\u062a\u0641\u0639\u064a\u0644.',
+    weatherSectionTitle: '\u0627\u0644\u0637\u0642\u0633',
+    weatherTapForecast:
+      '\u0627\u0636\u063a\u0637 \u0644\u0639\u0631\u0636 \u0627\u0644\u062a\u0648\u0642\u0639 \u0644\u0634\u0628\u0639 \u0623\u064a\u0627\u0645',
+    weatherForecastEmpty: '\u0644\u0627 \u062a\u062a\u0648\u0641\u0631 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0637\u0642\u0633.',
+    weatherAlertTitle: '\u0625\u0631\u0634\u0627\u062f \u0632\u0631\u0627\u0639\u064a \u0644\u0644\u0637\u0642\u0633',
+    alertWeatherRainIrrigate:
+      '\u0633\u062a\u0628\u0646\u0649 \u0634\u064a\u0621 \u0645\u0637\u0631\u064a\u061b \u0642\u0644\u0651\u0644 \u0627\u0644\u0631\u064a.',
+    alertWeatherHeatStress:
+      '\u062e\u0637\u0631 \u0625\u062c\u0647\u0627\u062f \u062d\u0631\u0627\u0631\u064a \u0644\u0644\u0632\u0631\u0639.',
+    alertWeatherStrongWind:
+      '\u0631\u064a\u0627\u062d \u0642\u0648\u064a\u061b \u062a\u062c\u0646\u0628 \u0631\u0634\u0644 \u0645\u0628\u064a\u062f\u0627\u062a.',
+    alertWeatherFrost:
+      '\u062e\u0637\u0631 \u0635\u0642\u064a\u0639\u061b \u0633\u064a\u0641 \u0648\u0645\u062f \u0627\u0644\u062d\u0645\u0627\u064a\u0629.',
     settingsTitle: '\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a',
+    settingsWeatherBackgroundTitle:
+      '\u0645\u0631\u0627\u0642\u0628\u0629 \u0627\u0644\u0637\u0642\u0633 \u0641\u064a \u0627\u0644\u062e\u0644\u0641\u064a\u0629',
+    settingsWeatherBackgroundSubtitle:
+      '\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0645\u062d\u0644\u064a\u0629 \u0639\u0646\u062f \u062a\u063a\u064a\u0631 \u0627\u0644\u0637\u0642\u0633 (\u062d\u0648\u0627\u0644\u064a \u0643\u0644 30 \u062f\u0642\u064a\u0642\u0629).',
+    settingsWeatherBackgroundNeedPerms:
+      '\u0641\u0639\u0651\u0644 \u0625\u0630\u0646 \u0627\u0644\u0645\u0648\u0642\u0639 \u0648\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0638\u0627\u0645.',
     languageLabel: '\u0627\u0644\u0644\u063a\u0629',
     low: '\u0645\u0646\u062e\u0641\u0636',
     medium: '\u0645\u062a\u0648\u0633\u0637',
@@ -181,7 +200,20 @@ export const strings = {
     guidesSubtitle: 'Connaissances locales disponibles hors ligne.',
     smartAlerts: 'Alertes intelligentes',
     alertsSubtitle: 'Alertes m\u00e9t\u00e9o et maladies pr\u00eates \u00e0 activer.',
+    weatherSectionTitle: 'M\u00e9t\u00e9o locale',
+    weatherTapForecast: 'Touchez pour les 3 prochains jours',
+    weatherForecastEmpty: 'Pas de donn\u00e9es m\u00e9t\u00e9o disponibles.',
+    weatherAlertTitle: 'Conseil agricole m\u00e9t\u00e9o',
+    alertWeatherRainIrrigate: "Pluie pr\u00e9vue — r\u00e9duisez l\u2019irrigation.",
+    alertWeatherHeatStress: 'Risque de stress thermique pour vos cultures.',
+    alertWeatherStrongWind: 'Vent fort — \u00e9vitez les traitements phytosanitaires.',
+    alertWeatherFrost: 'Risque de gel — prot\u00e9gez vos cultures sensibles.',
     settingsTitle: 'Param\u00e8tres',
+    settingsWeatherBackgroundTitle: 'Surveillance m\u00e9t\u00e9o en arri\u00e8re-plan',
+    settingsWeatherBackgroundSubtitle:
+      'Notifications locales lorsque la m\u00e9t\u00e9o change (environ toutes les 30 minutes).',
+    settingsWeatherBackgroundNeedPerms:
+      'Activez la localisation et les notifications dans les r\u00e9glages du syst\u00e8me.',
     languageLabel: 'Langue',
     low: 'Faible',
     medium: 'Moyen',

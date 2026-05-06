@@ -1,5 +1,17 @@
 import { useCallback, useState } from 'react';
-import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Alert,
+  Image,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import * as Location from 'expo-location';
+import * as Notifications from 'expo-notifications';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -12,6 +24,13 @@ import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { PROFILE_PIC_STORAGE_KEY } from '../constants/profileStorageKeys';
+import { OPEN_WEATHER_MAP_API_KEY } from '../config';
+import { registerWeatherBackgroundFetchAsync, unregisterWeatherBackgroundFetchAsync } from '../services/weatherBackgroundRegister';
+import {
+  setWeatherBgUserOptOutAsync,
+  setWeatherBackgroundDisabledAsync,
+  isWeatherBgUserOptOutAsync,
+} from '../services/weatherPoll';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
@@ -32,16 +51,76 @@ export function SettingsScreen() {
   const isRtl = language === 'ar';
 
   const [avatarUri, setAvatarUri] = useState(null);
+  const [weatherRowVisible, setWeatherRowVisible] = useState(false);
+  const [bgMonitorEnabled, setBgMonitorEnabled] = useState(false);
 
   const loadProfile = useCallback(async () => {
     const pic = await AsyncStorage.getItem(PROFILE_PIC_STORAGE_KEY);
     setAvatarUri(pic || null);
   }, []);
 
+  const syncWeatherBackgroundSwitch = useCallback(async () => {
+    if (Platform.OS === 'web' || !OPEN_WEATHER_MAP_API_KEY) {
+      setWeatherRowVisible(false);
+      return;
+    }
+    setWeatherRowVisible(true);
+    const [optOut, n, loc] = await Promise.all([
+      isWeatherBgUserOptOutAsync(),
+      Notifications.getPermissionsAsync(),
+      Location.getForegroundPermissionsAsync(),
+    ]);
+    const permsOk =
+      n.status === Notifications.PermissionStatus.GRANTED &&
+      loc.status === Location.PermissionStatus.GRANTED;
+    setBgMonitorEnabled(!optOut && permsOk);
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadProfile();
-    }, [loadProfile])
+      syncWeatherBackgroundSwitch().catch(() => {});
+    }, [loadProfile, syncWeatherBackgroundSwitch])
+  );
+
+  const onBgMonitorToggle = useCallback(
+    async (next) => {
+      if (Platform.OS === 'web') return;
+
+      if (!next) {
+        await setWeatherBgUserOptOutAsync(true);
+        await unregisterWeatherBackgroundFetchAsync();
+        setBgMonitorEnabled(false);
+        return;
+      }
+
+      await setWeatherBgUserOptOutAsync(false);
+
+      let n = await Notifications.getPermissionsAsync();
+      if (n.status !== Notifications.PermissionStatus.GRANTED) {
+        n = await Notifications.requestPermissionsAsync();
+      }
+      let loc = await Location.getForegroundPermissionsAsync();
+      if (loc.status !== Location.PermissionStatus.GRANTED) {
+        loc = await Location.requestForegroundPermissionsAsync();
+      }
+
+      const ok =
+        n.status === Notifications.PermissionStatus.GRANTED &&
+        loc.status === Location.PermissionStatus.GRANTED;
+
+      if (!ok) {
+        await setWeatherBgUserOptOutAsync(true);
+        Alert.alert(t(language, 'settingsTitle'), t(language, 'settingsWeatherBackgroundNeedPerms'));
+        setBgMonitorEnabled(false);
+        return;
+      }
+
+      await setWeatherBackgroundDisabledAsync(false);
+      await registerWeatherBackgroundFetchAsync();
+      setBgMonitorEnabled(true);
+    },
+    [language]
   );
 
   const usernameLine =
@@ -92,6 +171,30 @@ export function SettingsScreen() {
             </Card>
           </TouchableOpacity>
 
+          {weatherRowVisible ? (
+            <Card style={styles.weatherCard}>
+              <View style={[styles.weatherRow, isRtl ? styles.weatherRowRtl : null]}>
+                <View style={styles.weatherTextCol}>
+                  <Text style={[styles.weatherTitle, textAlignStyle]} numberOfLines={2}>
+                    {t(language, 'settingsWeatherBackgroundTitle')}
+                  </Text>
+                  <Text style={[styles.weatherSub, textAlignStyle]} numberOfLines={3}>
+                    {t(language, 'settingsWeatherBackgroundSubtitle')}
+                  </Text>
+                </View>
+                <Switch
+                  accessibilityRole="switch"
+                  accessibilityState={{ checked: bgMonitorEnabled }}
+                  value={bgMonitorEnabled}
+                  onValueChange={onBgMonitorToggle}
+                  trackColor={{ false: colors.border, true: colors.primary }}
+                  thumbColor={colors.surface}
+                  ios_backgroundColor={colors.border}
+                />
+              </View>
+            </Card>
+          ) : null}
+
           <View style={styles.logoutSection}>
             <PrimaryButton
               title={t(language, 'logout')}
@@ -135,6 +238,32 @@ const styles = StyleSheet.create({
   },
   profileCardRtl: {
     flexDirection: 'row-reverse',
+  },
+  weatherCard: {
+    paddingVertical: spacing.md,
+  },
+  weatherRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  weatherRowRtl: {
+    flexDirection: 'row-reverse',
+  },
+  weatherTextCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  weatherTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: colors.text,
+  },
+  weatherSub: {
+    fontSize: 12,
+    color: colors.textMuted,
+    fontWeight: '600',
   },
   profileThumbWrap: {},
   profileThumb: {

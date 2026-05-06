@@ -1,10 +1,12 @@
-import { Component } from 'react';
+import { Component, useEffect } from 'react';
 import { Text, View } from 'react-native';
+import './src/tasks/weatherBackgroundTask';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from './src/context/AppContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
+import { configureWeatherNotificationsAsync } from './src/services/weatherNotifications';
 
 class ErrorBoundary extends Component {
   state = { hasError: false, error: null };
@@ -35,6 +37,10 @@ class ErrorBoundary extends Component {
 }
 
 export default function App() {
+  useEffect(() => {
+    configureWeatherNotificationsAsync().catch(() => {});
+  }, []);
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

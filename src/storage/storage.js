@@ -3,7 +3,7 @@ import { PROFILE_PIC_STORAGE_KEY, USERNAME_STORAGE_KEY } from '../constants/prof
 
 const HISTORY_KEY = 'agrismart_history_v1';
 const GUIDES_KEY = 'agrismart_guides_v1';
-const LANGUAGE_KEY = 'agrismart_language_v1';
+export const LANGUAGE_KEY = 'agrismart_language_v1';
 const TOKEN_KEY = 'agrismart_auth_token_v1';
 
 export async function getHistory() {
