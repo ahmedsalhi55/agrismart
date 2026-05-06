@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { SectionHeader } from '../components/SectionHeader';
+import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { registerUser } from '../services/api';
+import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
 
 export function RegisterScreen({ navigation }) {
   const { language } = useApp();
+  const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -45,44 +49,47 @@ export function RegisterScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <SectionHeader title={t(language, 'registerTitle')} subtitle={t(language, 'registerSubtitle')} />
-        <View style={styles.card}>
-          <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={styles.input}
-            placeholder="ex: farmer@mail.com"
-            placeholderTextColor={colors.textMuted}
-          />
-          <Text style={styles.label}>{t(language, 'usernameLabel')}</Text>
-          <TextInput
-            value={username}
-            onChangeText={setUsername}
-            style={styles.input}
-            placeholder="ex: taha"
-            placeholderTextColor={colors.textMuted}
-          />
-          <Text style={styles.label}>{t(language, 'passwordLabel')}</Text>
-          <TextInput
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            style={styles.input}
-            placeholder={'\u2022'.repeat(8)}
-            placeholderTextColor={colors.textMuted}
-          />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <PrimaryButton title={t(language, 'registerButton')} onPress={handleRegister} disabled={loading} />
-        </View>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.link}>{t(language, 'alreadyHaveAccount')}</Text>
-        </TouchableOpacity>
-      </ScrollView>
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <View style={styles.stackRoot}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}>
+          <SectionHeader title={t(language, 'registerTitle')} subtitle={t(language, 'registerSubtitle')} />
+          <View style={styles.card}>
+            <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.input}
+              placeholder="ex: farmer@mail.com"
+              placeholderTextColor={colors.textMuted}
+            />
+            <Text style={styles.label}>{t(language, 'usernameLabel')}</Text>
+            <TextInput
+              value={username}
+              onChangeText={setUsername}
+              style={styles.input}
+              placeholder="ex: taha"
+              placeholderTextColor={colors.textMuted}
+            />
+            <Text style={styles.label}>{t(language, 'passwordLabel')}</Text>
+            <TextInput
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              style={styles.input}
+              placeholder={'\u2022'.repeat(8)}
+              placeholderTextColor={colors.textMuted}
+            />
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+            <PrimaryButton title={t(language, 'registerButton')} onPress={handleRegister} disabled={loading} />
+          </View>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Text style={styles.link}>{t(language, 'alreadyHaveAccount')}</Text>
+          </TouchableOpacity>
+        </ScrollView>
+        <StackBackButton />
+      </View>
     </SafeAreaView>
   );
 }
@@ -92,9 +99,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  stackRoot: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'visible',
+  },
   content: {
     paddingHorizontal: layout.screenPadding,
-    paddingVertical: layout.screenPadding,
+    paddingBottom: layout.screenPadding,
     gap: spacing.lg,
     width: '100%',
     maxWidth: layout.maxContentWidth,

@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { SectionHeader } from '../components/SectionHeader';
+import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { forgotPassword } from '../services/api';
+import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
 
 export function ForgotPasswordScreen({ navigation }) {
   const { language } = useApp();
+  const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -45,30 +49,30 @@ export function ForgotPasswordScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <SectionHeader
-          title={t(language, 'forgotTitle')}
-          subtitle={t(language, 'forgotSubtitle')}
-        />
-        <View style={styles.card}>
-          <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            keyboardType="email-address"
-            style={styles.input}
-            placeholder="ex: farmer@mail.com"
-            placeholderTextColor={colors.textMuted}
-          />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          <PrimaryButton title={t(language, 'sendCodeButton')} onPress={handleSubmit} disabled={loading} />
-        </View>
-        <TouchableOpacity onPress={() => navigation.goBack()}>
-          <Text style={styles.link}>{t(language, 'backToLogin')}</Text>
-        </TouchableOpacity>
-      </ScrollView>
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <View style={styles.stackRoot}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}>
+          <SectionHeader title={t(language, 'forgotTitle')} subtitle={t(language, 'forgotSubtitle')} />
+          <View style={styles.card}>
+            <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
+            <TextInput
+              value={email}
+              onChangeText={setEmail}
+              autoCapitalize="none"
+              keyboardType="email-address"
+              style={styles.input}
+              placeholder="ex: farmer@mail.com"
+              placeholderTextColor={colors.textMuted}
+            />
+            {error ? <Text style={styles.error}>{error}</Text> : null}
+            <PrimaryButton title={t(language, 'sendCodeButton')} onPress={handleSubmit} disabled={loading} />
+          </View>
+          <TouchableOpacity onPress={() => navigation.goBack()}>
+            <Text style={styles.link}>{t(language, 'backToLogin')}</Text>
+          </TouchableOpacity>
+        </ScrollView>
+        <StackBackButton />
+      </View>
     </SafeAreaView>
   );
 }
@@ -78,9 +82,14 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
   },
+  stackRoot: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'visible',
+  },
   content: {
     paddingHorizontal: layout.screenPadding,
-    paddingVertical: layout.screenPadding,
+    paddingBottom: layout.screenPadding,
     gap: spacing.lg,
     width: '100%',
     maxWidth: layout.maxContentWidth,

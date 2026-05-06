@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PROFILE_PIC_STORAGE_KEY, USERNAME_STORAGE_KEY } from '../constants/profileStorageKeys';
 
 const HISTORY_KEY = 'agrismart_history_v1';
 const GUIDES_KEY = 'agrismart_guides_v1';
@@ -19,6 +20,19 @@ export async function addHistoryItem(item) {
   const next = [item, ...items];
   await saveHistory(next);
   return next;
+}
+
+export async function removeHistoryItem(id) {
+  const items = await getHistory();
+  if (id == null) return items;
+  const target = String(id);
+  const next = items.filter((entry) => String(entry?.id ?? '') !== target);
+  await saveHistory(next);
+  return next;
+}
+
+export async function clearHistory() {
+  await saveHistory([]);
 }
 
 export async function getGuides() {
@@ -49,4 +63,22 @@ export async function saveAuthToken(token) {
     return;
   }
   await AsyncStorage.setItem(TOKEN_KEY, token);
+}
+
+export async function getStoredProfileUsername() {
+  const raw = await AsyncStorage.getItem(USERNAME_STORAGE_KEY);
+  return typeof raw === 'string' ? raw.trim() : '';
+}
+
+export async function saveStoredProfileUsername(username) {
+  const s = typeof username === 'string' ? username.trim() : '';
+  if (!s) {
+    await AsyncStorage.removeItem(USERNAME_STORAGE_KEY);
+    return;
+  }
+  await AsyncStorage.setItem(USERNAME_STORAGE_KEY, s);
+}
+
+export async function clearStoredProfile() {
+  await AsyncStorage.multiRemove([USERNAME_STORAGE_KEY, PROFILE_PIC_STORAGE_KEY]);
 }

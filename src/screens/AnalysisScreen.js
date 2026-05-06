@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { StackBackButton } from '../components/StackBackButton';
 import { analyzeImage } from '../services/mlService';
 import { classifyAnalysisError } from '../utils/analysisErrors';
 import { getDiseaseInfoFromPrediction } from '../utils/diseaseLookup';
@@ -60,11 +62,14 @@ export function AnalysisScreen({ navigation, route }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={styles.title}>{t(language, 'analysisTitle')}</Text>
-        <Text style={styles.subtitle}>{stepLabels[step] || t(language, 'analysisSubtitle')}</Text>
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <View style={styles.overlayRoot}>
+        <View style={styles.container}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.title}>{t(language, 'analysisTitle')}</Text>
+          <Text style={styles.subtitle}>{stepLabels[step] || t(language, 'analysisSubtitle')}</Text>
+        </View>
+        <StackBackButton />
       </View>
     </SafeAreaView>
   );
@@ -74,6 +79,11 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  overlayRoot: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'visible',
   },
   container: {
     flex: 1,

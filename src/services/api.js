@@ -1,11 +1,17 @@
 import axios from 'axios';
 import { API_BASE_URL } from '../config';
+import { getAuthToken } from '../storage/storage';
 
 /** Auth-only client. Forgot-password waits on DB + SMTP; Render cold start can add tens of seconds. */
 export const api = axios.create({
   baseURL: API_BASE_URL,
   timeout: 45000,
 });
+
+async function authHeaders() {
+  const token = await getAuthToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
 
 export async function registerUser({ email, username, password }) {
   const response = await api.post('/api/auth/register', { email, username, password });
@@ -14,6 +20,20 @@ export async function registerUser({ email, username, password }) {
 
 export async function loginUser({ email, password }) {
   const response = await api.post('/api/auth/login', { email, password });
+  return response.data;
+}
+
+/** Current user from server (requires valid token). */
+export async function fetchCurrentUserProfile() {
+  const headers = await authHeaders();
+  if (!headers.Authorization) return null;
+  const response = await api.get('/api/users/profile', { headers });
+  return response.data?.user ?? null;
+}
+
+export async function updateUserProfileUsername(username) {
+  const headers = await authHeaders();
+  const response = await api.put('/api/users/profile', { username }, { headers });
   return response.data;
 }
 

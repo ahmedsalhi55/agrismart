@@ -1,10 +1,17 @@
-import { Alert, Image, Platform, SafeAreaView, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { useState } from 'react';
+import { Image, Platform, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '../components/Card';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { SectionHeader } from '../components/SectionHeader';
+import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { resolveDiseaseInfoForDiagnosis } from '../utils/diseaseLookup';
+import { isImageAlreadyInHistory } from '../utils/historyImageMatch';
+import { exportPlantReportPdfAsync } from '../utils/exportDiagnosisPdf';
+import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
+import { showInfoDialog } from '../utils/showInfoDialog';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { radius, spacing } from '../theme/spacing';
@@ -129,13 +136,15 @@ function MLPredictionCard({ mlPrediction, mlTopPredictions, language }) {
 
 export function ResultScreen({ navigation, route }) {
   const { width } = useWindowDimensions();
-  const { language, addDiagnosis } = useApp();
+  const insets = useSafeAreaInsets();
+  const { language, addDiagnosis, history } = useApp();
   const align = language === 'ar' ? 'right' : 'left';
   const direction = language === 'ar' ? 'rtl' : 'ltr';
   const textAlignStyle = { textAlign: align, writingDirection: direction };
   const { diagnosis, error, errorMessage, errorCode } = route.params || {};
   const imageHeight = Math.min(280, Math.round(width * 0.55));
   const diseaseInfo = resolveDiseaseInfoForDiagnosis(diagnosis);
+  const [reportBusy, setReportBusy] = useState(false);
 
   if (error || !diagnosis) {
     const details =
@@ -151,15 +160,23 @@ export function ResultScreen({ navigation, route }) {
                 ? `\n${errorMessage}`
                 : '';
     return (
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.errorContainer}>
-          <Text style={styles.errorTitle}>{t(language, 'alertError')}</Text>
-          <Text style={styles.errorBody} selectable>{`${t(language, 'alertErrorBody')}${details}`}</Text>
-          <PrimaryButton
-            title={t(language, 'retryPhoto')}
-            onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
-          />
-        </ScrollView>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.stackRoot}>
+          <ScrollView
+            contentContainerStyle={[
+              styles.errorContainer,
+              { paddingTop: stackBackContentPaddingTop(insets.top) },
+            ]}
+          >
+            <Text style={styles.errorTitle}>{t(language, 'alertError')}</Text>
+            <Text style={styles.errorBody} selectable>{`${t(language, 'alertErrorBody')}${details}`}</Text>
+            <PrimaryButton
+              title={t(language, 'retryPhoto')}
+              onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
+            />
+          </ScrollView>
+          <StackBackButton />
+        </View>
       </SafeAreaView>
     );
   }
@@ -167,18 +184,46 @@ export function ResultScreen({ navigation, route }) {
   const isBlurry = diagnosis.imageQuality === 'blurred' || diagnosis.imageQuality === 'blurry';
 
   const handleSave = async () => {
+    if (isImageAlreadyInHistory(history, diagnosis.imageUri)) {
+      showInfoDialog(t(language, 'analysisAlreadySaved'), t(language, 'duplicateSaveTitle'));
+      return;
+    }
     await addDiagnosis(diagnosis);
-    Alert.alert(t(language, 'savedMessage'));
+    showInfoDialog(t(language, 'savedMessage'), t(language, 'saveSuccessTitle'));
   };
+
+  const runReportAction = async (action) => {
+    try {
+      setReportBusy(true);
+      await action({ diagnosis, diseaseInfo, language });
+    } catch (err) {
+      if (err?.code === 'POPUP_BLOCKED') {
+        showInfoDialog(t(language, 'popupBlockedPdf'), t(language, 'exportPdfReport'));
+      } else {
+        showInfoDialog(t(language, 'reportExportFailed'), t(language, 'error'));
+      }
+    } finally {
+      setReportBusy(false);
+    }
+  };
+
+  const handleExportPdf = () => runReportAction(exportPlantReportPdfAsync);
 
   const sourceLabel = {
     ml: language === 'ar' ? 'نموذج IA' : 'Modèle IA',
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <SectionHeader title={t(language, 'resultTitle')} align={align} />
+    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+      <View style={styles.stackRoot}>
+        <ScrollView
+          style={styles.container}
+          contentContainerStyle={[
+            styles.content,
+            { paddingTop: stackBackContentPaddingTop(insets.top) },
+          ]}
+        >
+          <SectionHeader title={t(language, 'resultTitle')} align={align} />
       <Card style={styles.imageCard}>
         <Image
           source={{ uri: diagnosis.imageUri }}
@@ -233,7 +278,16 @@ export function ResultScreen({ navigation, route }) {
       </Card>
 
       <PrimaryButton title={t(language, 'saveToHistory')} onPress={handleSave} />
+      <PrimaryButton
+        variant="outline"
+        title={t(language, 'exportPdfReport')}
+        onPress={handleExportPdf}
+        disabled={reportBusy}
+        style={styles.exportPdfButton}
+      />
       </ScrollView>
+      <StackBackButton />
+      </View>
     </SafeAreaView>
   );
 }
@@ -355,7 +409,12 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: colors.background,
-    ...(Platform.OS === 'web' ? { maxHeight: '100vh', overflow: 'hidden' } : {}),
+    ...(Platform.OS === 'web' ? { maxHeight: '100vh' } : {}),
+  },
+  stackRoot: {
+    flex: 1,
+    position: 'relative',
+    overflow: 'visible',
   },
   container: {
     flex: 1,
@@ -364,7 +423,6 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: layout.screenPadding,
-    paddingTop: layout.screenPadding,
     paddingBottom: spacing.lg * 2,
     gap: spacing.lg,
     width: '100%',
@@ -434,5 +492,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     paddingVertical: layout.screenPadding * 2,
     justifyContent: 'center',
+  },
+  exportPdfButton: {
+    alignSelf: 'stretch',
+    marginTop: spacing.xs,
+    borderRadius: 999,
+    paddingVertical: spacing.sm + 2,
   },
 });

@@ -12,6 +12,7 @@ import { ResultScreen } from '../screens/ResultScreen';
 import { HistoryScreen } from '../screens/HistoryScreen';
 import { GuidesScreen } from '../screens/GuidesScreen';
 import { GuideDetailScreen } from '../screens/GuideDetailScreen';
+import { ProfileSettingsScreen } from '../screens/ProfileSettingsScreen';
 import { SettingsScreen } from '../screens/SettingsScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RegisterScreen } from '../screens/RegisterScreen';
@@ -110,6 +111,7 @@ export function RootNavigator() {
             <Stack.Screen name="Result" component={ResultScreen} />
             <Stack.Screen name="GuideDetail" component={GuideDetailScreen} />
             <Stack.Screen name="Settings" component={SettingsScreen} />
+            <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} />
           </>
         )}
       </Stack.Navigator>

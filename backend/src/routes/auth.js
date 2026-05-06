@@ -113,8 +113,14 @@ router.post('/login', loginRules, handleValidationErrors, async (req, res) => {
     if (!valid) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    const token = signJwt({ userId: user.id });
-    return res.json({ token });
+    const token = signJwt({
+      userId: user.id,
+      ...(user.username ? { username: user.username } : {}),
+    });
+    return res.json({
+      token,
+      user: { id: user.id, email: user.email, username: user.username },
+    });
   } catch (error) {
     console.error('Login error:', error.message);
     return res.status(500).json({ error: 'Server error' });

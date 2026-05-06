@@ -25,7 +25,7 @@ export function LoginScreen({ navigation }) {
         setError(t(language, 'loginFailed'));
         return;
       }
-      await login(data.token);
+      await login(data.token, { usernameHint: data.user?.username });
     } catch (err) {
       const data = err?.response?.data;
       if (data?.error === 'VALIDATION_ERROR' && data?.details?.length) {

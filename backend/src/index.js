@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import { pool } from './db.js';
 import authRoutes from './routes/auth.js';
 import aiRoutes from './routes/ai.js';
+import userRoutes from './routes/users.js';
 import { authLimiter, aiLimiter } from './middleware/rateLimit.js';
 
 dotenv.config();
@@ -49,6 +50,7 @@ app.get('/health/db', async (_req, res) => {
 });
 
 app.use('/api/auth', authLimiter, authRoutes);
+app.use('/api/users', authLimiter, userRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 
 app.listen(PORT, '0.0.0.0', () => {
