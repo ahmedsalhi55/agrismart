@@ -11,6 +11,9 @@ module.exports = {
       resizeMode: 'contain',
       backgroundColor: '#f0f5f0',
     },
+    experiments: {
+      newArchEnabled: true,
+    },
     ios: {
       ...appJson.expo.ios,
       infoPlist: {
