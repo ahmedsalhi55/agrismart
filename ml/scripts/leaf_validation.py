@@ -12,6 +12,14 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
     hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     s_chan = hsv[:, :, 1]
     v_chan = hsv[:, :, 2]
+
+    # Skin tone rejection — faces have hue 0-25, medium saturation 20-150, medium value
+    mask_skin = cv2.inRange(hsv, np.array([0, 20, 60]), np.array([25, 150, 255]))
+    skin_ratio = float(np.sum(mask_skin > 0)) / float(mask_skin.size)
+    # If more than 25% of pixels are skin-toned, likely a face/hand — reject early
+    if skin_ratio > 0.25:
+        return False
+
     # Grayscale / marble / UI grays stay at S≈0 on almost all pixels. Sharp gray↔black
     # edges falsely spike chroma in BGR→HSV, so p95(S) alone is not reliable — require
     # broad vivid color (mean S + share of pixels with S>=45) on visible pixels (V>38).
@@ -22,6 +30,12 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
         color_pass = False
     else:
         s_vis = s_chan[valid]
+        # Walls and PC screens are low saturation uniformly
+        # If more than 80% of visible pixels have S < 30, it's a flat gray/beige surface
+        low_sat_ratio = float(np.count_nonzero(s_vis < 30)) / float(s_vis.size)
+        if low_sat_ratio > 0.80:
+            return False
+
         mean_s_vis = float(np.mean(s_vis))
         frac_vivid = float(np.count_nonzero(s_vis >= 45)) / float(s_vis.size)
         if mean_s_vis < 28.0 or frac_vivid < 0.12:
@@ -31,7 +45,7 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
             mask_yellow = cv2.inRange(hsv, np.array([15, 40, 40]), np.array([35, 255, 255]))
             mask_brown = cv2.inRange(hsv, np.array([8, 60, 40]), np.array([18, 180, 120]))
             combined = mask_green | mask_yellow | mask_brown
-            color_pass = (np.sum(combined > 0) / combined.size) >= 0.18
+            color_pass = (np.sum(combined > 0) / combined.size) >= 0.22
 
     # --- Shape check ---
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -44,7 +58,7 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
         largest = max(contours, key=cv2.contourArea)
         area = cv2.contourArea(largest)
         perimeter = cv2.arcLength(largest, True)
-        if perimeter > 0 and area > (img_area * 0.02):  # contour must cover at least 2% of image
+        if perimeter > 0 and area > (img_area * 0.05):  # contour must cover at least 5% of image
             circularity = (4 * np.pi * area) / (perimeter ** 2)
             rel_area = area / img_area
             # Full-frame card / border rectangle: ~π/4 circularity; real leaves rarely fill
@@ -52,6 +66,6 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
             if rel_area > 0.94 and circularity > 0.70:
                 shape_pass = False
             else:
-                shape_pass = 0.1 < circularity < 0.85
+                shape_pass = 0.1 < circularity < 0.75
 
     return color_pass or shape_pass

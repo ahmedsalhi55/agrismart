@@ -327,10 +327,19 @@ export const predictInvalidLeaf = {
   ar: 'يرجى التقاط صورة لورقة نبات صالحة.',
 };
 
+export const predictLowConfidence = {
+  fr: 'Image peu claire ou feuille non reconnue. Veuillez reprendre la photo.',
+  ar: 'الصورة غير واضحة أو لم يتم التعرف على الورقة. يرجى إعادة التصوير.',
+};
+
 export function t(language, key) {
   if (key === 'predictInvalidLeaf') {
     const lang = language === 'ar' ? 'ar' : 'fr';
     return predictInvalidLeaf[lang] || predictInvalidLeaf.fr;
+  }
+  if (key === 'predictLowConfidence') {
+    const lang = language === 'ar' ? 'ar' : 'fr';
+    return predictLowConfidence[lang] || predictLowConfidence.fr;
   }
   return strings[language]?.[key] || strings.fr[key] || key;
 }

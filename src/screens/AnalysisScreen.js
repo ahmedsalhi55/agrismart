@@ -19,6 +19,7 @@ export function AnalysisScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState('ml');
   const [errorCode, setErrorCode] = useState(null);
+  const [invalidLeafMessage, setInvalidLeafMessage] = useState(null);
 
   useEffect(() => {
     const runAnalysis = async () => {
@@ -27,6 +28,7 @@ export function AnalysisScreen({ navigation, route }) {
         return;
       }
       setErrorCode(null);
+      setInvalidLeafMessage(null);
       try {
         setStep('ml');
         const result = await analyzeImage({ ...image, authToken });
@@ -51,6 +53,7 @@ export function AnalysisScreen({ navigation, route }) {
         navigation.replace('Result', { diagnosis });
       } catch (error) {
         if (error.isLeafValidation && error.mlErrorBody?.valid === false) {
+          setInvalidLeafMessage(error.mlErrorBody?.message || null);
           setErrorCode('invalid_leaf');
           return;
         }
@@ -73,6 +76,8 @@ export function AnalysisScreen({ navigation, route }) {
 
   if (errorCode === 'invalid_leaf') {
     const invalidLeafTitle = language === 'ar' ? 'صورة غير صالحة' : 'Photo non valide';
+    // Show server message if available, fallback to localized string
+    const errorMsg = invalidLeafMessage || t(language, 'predictInvalidLeaf');
     return (
       <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.overlayRoot}>
@@ -94,7 +99,7 @@ export function AnalysisScreen({ navigation, route }) {
                 </View>
               </View>
               <Text style={styles.leafErrorTitle}>{invalidLeafTitle}</Text>
-              <Text style={styles.leafErrorSubtitle}>{t(language, 'predictInvalidLeaf')}</Text>
+              <Text style={styles.leafErrorSubtitle}>{errorMsg}</Text>
               <PrimaryButton
                 style={styles.leafRetryButton}
                 title={t(language, 'retryPhoto')}

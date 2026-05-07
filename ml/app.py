@@ -127,6 +127,18 @@ def predict():
         # 3. Only reaches here if leaf check passes
         result = p.predict(image_bytes, top_k=5)
 
+        # Confidence threshold — reject low-confidence predictions
+        top_confidence = float(
+            (result.get("prediction") or {}).get("confidence", 0)
+            if isinstance(result, dict)
+            else 0
+        )
+        if top_confidence < 0.70:
+            return jsonify({
+                "valid": False,
+                "message": "Image peu claire ou feuille non reconnue. Veuillez reprendre la photo.",
+            }), 400
+
         return jsonify({
             "success": True,
             "result": result,
