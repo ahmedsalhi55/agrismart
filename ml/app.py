@@ -16,19 +16,19 @@ Endpoints:
   GET  /classes  - List all supported plant diseases
 """
 
-import os
 import sys
-import logging
+import os
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "scripts"))
+print(f" Running app.py from: {os.path.abspath(__file__)}")
 
-from flask import Flask, request, jsonify
-from flask_cors import CORS
-
-# Leaf pre-check — ml/scripts/leaf_validation.py
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
 from leaf_validation import passes_leaf_precheck
 
 print("✅ leaf_validation loaded")
+
+import logging
+from flask import Flask, request, jsonify
+from flask_cors import CORS
 
 app = Flask(__name__)
 CORS(app)
