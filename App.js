@@ -1,12 +1,15 @@
 import { Component, useEffect } from 'react';
 import { Text, View } from 'react-native';
 import './src/tasks/weatherBackgroundTask';
+import * as SplashScreen from 'expo-splash-screen';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AppProvider } from './src/context/AppContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { configureWeatherNotificationsAsync } from './src/services/weatherNotifications';
+
+SplashScreen.preventAutoHideAsync();
 
 class ErrorBoundary extends Component {
   state = { hasError: false, error: null };

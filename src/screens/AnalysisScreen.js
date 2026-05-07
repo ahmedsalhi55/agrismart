@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { StackBackButton } from '../components/StackBackButton';
 import { analyzeImage } from '../services/mlService';
@@ -10,7 +11,6 @@ import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { colors } from '../theme/colors';
-import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
 
 export function AnalysisScreen({ navigation, route }) {
@@ -72,26 +72,35 @@ export function AnalysisScreen({ navigation, route }) {
   };
 
   if (errorCode === 'invalid_leaf') {
+    const invalidLeafTitle = language === 'ar' ? 'صورة غير صالحة' : 'Photo non valide';
     return (
       <SafeAreaView style={styles.safeArea} edges={['bottom']}>
         <View style={styles.overlayRoot}>
           <ScrollView
+            style={styles.leafErrorScroll}
             contentContainerStyle={[
-              styles.errorContainer,
+              styles.leafErrorScrollContent,
               { paddingTop: stackBackContentPaddingTop(insets.top) },
             ]}
+            keyboardShouldPersistTaps="handled"
           >
-            <Text style={styles.errorTitle}>{t(language, 'alertError')}</Text>
-            <Text style={styles.errorBody} selectable>
-              {t(language, 'alertErrorBody')}
-            </Text>
-            <Text style={styles.errorBody} selectable>
-              {t(language, 'predictInvalidLeaf')}
-            </Text>
-            <PrimaryButton
-              title={t(language, 'retryPhoto')}
-              onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
-            />
+            <View style={styles.leafErrorInner}>
+              <View style={styles.leafIconCircle}>
+                <View style={styles.leafIconLayer}>
+                  <Ionicons name="leaf-outline" size={48} color="#1a3c2e" />
+                  <View style={styles.leafWarningBadge} accessibilityLabel="Warning">
+                    <Ionicons name="alert-circle" size={22} color="#C62828" />
+                  </View>
+                </View>
+              </View>
+              <Text style={styles.leafErrorTitle}>{invalidLeafTitle}</Text>
+              <Text style={styles.leafErrorSubtitle}>{t(language, 'predictInvalidLeaf')}</Text>
+              <PrimaryButton
+                style={styles.leafRetryButton}
+                title={t(language, 'retryPhoto')}
+                onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
+              />
+            </View>
           </ScrollView>
           <StackBackButton />
         </View>
@@ -141,21 +150,66 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     textAlign: 'center',
   },
-  errorTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-    marginBottom: spacing.sm,
+  leafErrorScroll: {
+    flex: 1,
+    backgroundColor: colors.background,
   },
-  errorBody: {
-    fontSize: 14,
-    color: colors.textMuted,
-    marginBottom: spacing.md,
-  },
-  errorContainer: {
+  leafErrorScrollContent: {
     flexGrow: 1,
-    paddingHorizontal: layout.screenPadding,
-    paddingVertical: layout.screenPadding * 2,
     justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    backgroundColor: colors.background,
+  },
+  leafErrorInner: {
+    width: '100%',
+    alignItems: 'center',
+  },
+  leafIconCircle: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: '#FFF3F3',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+  },
+  leafIconLayer: {
+    width: 100,
+    height: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  leafWarningBadge: {
+    position: 'absolute',
+    right: 4,
+    bottom: 4,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.12,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  leafErrorTitle: {
+    fontWeight: 'bold',
+    fontSize: 22,
+    color: '#1a3c2e',
+    marginTop: 24,
+    textAlign: 'center',
+  },
+  leafErrorSubtitle: {
+    fontSize: 15,
+    color: '#666',
+    textAlign: 'center',
+    marginHorizontal: 24,
+    marginTop: 12,
+    lineHeight: 22,
+  },
+  leafRetryButton: {
+    marginTop: 32,
+    width: '100%',
+    alignSelf: 'stretch',
   },
 });

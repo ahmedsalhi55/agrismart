@@ -5,6 +5,12 @@ const appJson = require('./app.json');
 module.exports = {
   expo: {
     ...appJson.expo,
+    icon: './assets/logo.png',
+    splash: {
+      image: './assets/logo.png',
+      resizeMode: 'contain',
+      backgroundColor: '#f0f5f0',
+    },
     ios: {
       ...appJson.expo.ios,
       infoPlist: {
@@ -15,7 +21,36 @@ module.exports = {
           'La position permet la météo locale et les alertes pour vos cultures.',
       },
     },
-    android: appJson.expo.android,
+    android: {
+      ...appJson.expo.android,
+      adaptiveIcon: {
+        foregroundImage: './assets/logo.png',
+        backgroundColor: '#f0f5f0',
+      },
+    },
+    web: {
+      ...appJson.expo.web,
+      favicon: './assets/favicon.png',
+      name: 'AgriSmart',
+      shortName: 'AgriSmart',
+      description: 'Diagnostic intelligent et guide local pour agriculteurs tunisiens.',
+      themeColor: '#2d7a3a',
+      backgroundColor: '#f0f5f0',
+      manifest: {
+        icons: [
+          {
+            src: './assets/logo.png',
+            sizes: '192x192',
+            type: 'image/png',
+          },
+          {
+            src: './assets/logo.png',
+            sizes: '512x512',
+            type: 'image/png',
+          },
+        ],
+      },
+    },
     plugins: [
       [
         'expo-location',
