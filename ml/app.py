@@ -22,9 +22,12 @@ import os
 print(f" Running app.py from: {os.path.abspath(__file__)}")
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
-from leaf_validation import passes_leaf_precheck
-
-print("✅ leaf_validation loaded")
+try:
+    from leaf_validation import passes_leaf_precheck
+    print("leaf_validation loaded OK")
+except Exception as e:
+    print(f"leaf_validation IMPORT FAILED: {e}", flush=True)
+    passes_leaf_precheck = lambda x: True  # fail open — app runs but validation is skipped
 
 import logging
 from flask import Flask, request, jsonify
