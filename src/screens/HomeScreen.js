@@ -1,5 +1,5 @@
 import { useNavigation } from '@react-navigation/native';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
 import { LanguageToggle } from '../components/LanguageToggle';
@@ -25,7 +25,13 @@ export function HomeScreen() {
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.headerRow}>
         <View style={styles.brand}>
-          <Text style={[styles.title, textAlignStyle]}>{t(language, 'appName')}</Text>
+          <Image
+            source={require('../../assets/logo.png')}
+            style={styles.brandLogo}
+            resizeMode="contain"
+            accessible
+            accessibilityLabel={t(language, 'appName')}
+          />
           <Text style={[styles.subtitle, textAlignStyle]}>{t(language, 'tagline')}</Text>
         </View>
         <TouchableOpacity
@@ -132,7 +138,8 @@ const styles = StyleSheet.create({
   },
   content: {
     paddingHorizontal: layout.screenPadding,
-    paddingVertical: layout.screenPadding,
+    paddingTop: spacing.xs,
+    paddingBottom: layout.screenPadding,
     gap: spacing.lg,
     width: '100%',
     maxWidth: layout.maxContentWidth,
@@ -146,14 +153,15 @@ const styles = StyleSheet.create({
   brand: {
     flex: 1,
     paddingRight: spacing.md,
+    alignItems: 'flex-start',
   },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: colors.text,
+  brandLogo: {
+    width: layout.headerLogoSize,
+    height: layout.headerLogoSize,
+    marginLeft: layout.headerLogoLeftNudge,
   },
   subtitle: {
-    marginTop: spacing.xs,
+    marginTop: -30,
     fontSize: 14,
     color: colors.textMuted,
   },

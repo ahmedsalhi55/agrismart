@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import { File } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
@@ -13,28 +13,58 @@ function escapeHtml(text) {
     .replace(/"/g, '&quot;');
 }
 
+function guessMimeFromUri(uri) {
+  const lower = String(uri || '').toLowerCase().split('?')[0];
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  if (lower.endsWith('.bmp')) return 'image/bmp';
+  if (lower.endsWith('.heic') || lower.endsWith('.heif')) return 'image/heic';
+  return 'image/jpeg';
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
 /** Loads image URI into a data URL for embedding in PDF HTML. */
 async function uriToImageSrc(uri) {
   if (!uri) return '';
   const s = String(uri);
   if (s.startsWith('data:image')) return s;
-  if (Platform.OS === 'web' && typeof fetch !== 'undefined') {
+
+  if (Platform.OS === 'web') {
+    if (typeof fetch === 'undefined') return '';
     try {
       const res = await fetch(uri);
       const blob = await res.blob();
-      return await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
+      return await blobToDataUrl(blob);
     } catch {
       return '';
     }
   }
+
+  // Native (iOS/Android) — Expo SDK 54+ uses the new File API.
+  // `file://` URIs from the camera / image picker can be read directly.
+  if (s.startsWith('file://')) {
+    try {
+      const base64 = await new File(s).base64();
+      if (base64) return `data:${guessMimeFromUri(s)};base64,${base64}`;
+    } catch {
+      /* fall through to fetch fallback */
+    }
+  }
+
+  // Fallback for `content://` (Android), `http(s)://`, `ph://`, etc.
   try {
-    const base64 = await FileSystem.readAsStringAsync(uri, { encoding: 'base64' });
-    return `data:image/jpeg;base64,${base64}`;
+    const res = await fetch(uri);
+    const blob = await res.blob();
+    return await blobToDataUrl(blob);
   } catch {
     return '';
   }

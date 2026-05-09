@@ -106,12 +106,24 @@ export function RootNavigator() {
         initialRouteName="SplashAnimation"
         screenOptions={{ headerShown: false }}
       >
-        <Stack.Screen name="SplashAnimation" component={SplashAnimationScreen} />
+        <Stack.Screen
+          name="SplashAnimation"
+          component={SplashAnimationScreen}
+          options={{ animation: 'fade', gestureEnabled: false }}
+        />
         {!authToken ? (
-          <Stack.Screen name="Auth" component={AuthStack} />
+          <Stack.Screen
+            name="Auth"
+            component={AuthStack}
+            options={{ animation: 'fade' }}
+          />
         ) : (
           <>
-            <Stack.Screen name="MainTabs" component={MainTabs} />
+            <Stack.Screen
+              name="MainTabs"
+              component={MainTabs}
+              options={{ animation: 'fade' }}
+            />
             <Stack.Screen name="Analysis" component={AnalysisScreen} />
             <Stack.Screen name="Result" component={ResultScreen} />
             <Stack.Screen name="GuideDetail" component={GuideDetailScreen} />

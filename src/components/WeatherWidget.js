@@ -14,6 +14,7 @@ import * as Notifications from 'expo-notifications';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from './Card';
+import { WeatherBackdrop, classifyWeatherIcon } from './WeatherBackdrop';
 import { WEATHER_COORDS_CACHE_KEY, WEATHER_UI_CACHE_KEY } from '../constants/weatherKeys';
 import { OPEN_WEATHER_MAP_API_KEY } from '../config';
 import { t } from '../i18n/strings';
@@ -235,37 +236,55 @@ export function WeatherWidget({ language }) {
     snapshot?.tempC != null && Number.isFinite(snapshot.tempC) ? Math.round(snapshot.tempC) : '—';
 
   const days = snapshot?.rawDays ?? [];
+  const condition = classifyWeatherIcon(snapshot?.icon);
+  const isDark =
+    condition === 'rain' ||
+    condition === 'storm' ||
+    condition === 'clear-night' ||
+    condition === 'pcloud-night';
+  const tone = isDark ? darkTone : lightTone;
 
   return (
     <Card style={styles.card}>
+      <WeatherBackdrop icon={snapshot?.icon} />
       <TouchableOpacity disabled={busy} onPress={() => refreshFromNetwork()} style={styles.mainRow}>
         {busy ? (
-          <ActivityIndicator color={colors.primary} style={styles.loader} />
+          <ActivityIndicator color={tone.accent} style={styles.loader} />
         ) : iconUri ? (
           <Image source={{ uri: iconUri }} style={styles.icon} accessibilityIgnoresInvertColors />
         ) : (
-          <Ionicons name="partly-sunny-outline" size={42} color={colors.primary} />
+          <Ionicons name="partly-sunny-outline" size={42} color={tone.accent} />
         )}
         <View style={styles.mainText}>
-          <Text style={[styles.city, textAlignStyle]} numberOfLines={1}>
+          <Text style={[styles.city, { color: tone.title }, textAlignStyle]} numberOfLines={1}>
             {snapshot?.city ?? '—'}
           </Text>
-          <Text style={[styles.temp, textAlignStyle]}>{temp}°</Text>
-          <Text style={[styles.hint, textAlignStyle]}>{t(lang, 'weatherTapForecast')}</Text>
+          <Text style={[styles.temp, { color: tone.temp }, textAlignStyle]}>{temp}°</Text>
+          <Text style={[styles.hint, { color: tone.muted }, textAlignStyle]}>
+            {t(lang, 'weatherTapForecast')}
+          </Text>
         </View>
         <TouchableOpacity onPress={onToggleExpand} hitSlop={12}>
-          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={22} color={colors.primary} />
+          <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={22} color={tone.accent} />
         </TouchableOpacity>
       </TouchableOpacity>
 
       {expanded ? (
-        <View style={styles.forecastBlock}>
+        <View style={[styles.forecastBlock, { borderTopColor: tone.divider }]}>
           {days.length === 0 ? (
-            <Text style={[styles.emptyFc, textAlignStyle]}>{t(lang, 'weatherForecastEmpty')}</Text>
+            <Text style={[styles.emptyFc, { color: tone.muted }, textAlignStyle]}>
+              {t(lang, 'weatherForecastEmpty')}
+            </Text>
           ) : (
             days.slice(0, 3).map((item, idx) => (
-              <View key={item.dt ?? `${item.dt_txt}-${idx}`} style={[styles.forecastRow, idx > 0 && styles.forecastSep]}>
-                <Text style={styles.dayLbl}>
+              <View
+                key={item.dt ?? `${item.dt_txt}-${idx}`}
+                style={[
+                  styles.forecastRow,
+                  idx > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tone.divider },
+                ]}
+              >
+                <Text style={[styles.dayLbl, { color: tone.title }]}>
                   {formatForecastItemDateLabel(lang, item, snapshot?.tzOffset ?? 0)}
                 </Text>
                 {item.weather?.[0]?.icon ? (
@@ -275,7 +294,7 @@ export function WeatherWidget({ language }) {
                     accessibilityIgnoresInvertColors
                   />
                 ) : null}
-                <Text style={styles.dayTemp}>
+                <Text style={[styles.dayTemp, { color: tone.muted }]}>
                   {typeof item.main?.temp === 'number' ? `${Math.round(item.main.temp)}°` : '—'}
                 </Text>
               </View>
@@ -287,11 +306,29 @@ export function WeatherWidget({ language }) {
   );
 }
 
+const lightTone = {
+  title: colors.text,
+  temp: colors.primaryDark,
+  muted: colors.textMuted,
+  accent: colors.primary,
+  divider: colors.border,
+};
+
+const darkTone = {
+  title: '#FFFFFF',
+  temp: '#FFFFFF',
+  muted: 'rgba(255, 255, 255, 0.82)',
+  accent: '#FFFFFF',
+  divider: 'rgba(255, 255, 255, 0.28)',
+};
+
 const styles = StyleSheet.create({
   card: {
     paddingVertical: spacing.sm + 4,
     borderColor: '#CFE4CF',
     backgroundColor: colors.surfaceAlt,
+    overflow: 'hidden',
+    position: 'relative',
   },
   cardBlocked: {
     opacity: 0.95,
@@ -345,7 +382,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
   },
   forecastRow: {
     flexDirection: 'row',
@@ -353,15 +389,10 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 6,
   },
-  forecastSep: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
-  },
   dayLbl: {
     flex: 1,
     fontSize: 14,
     fontWeight: '600',
-    color: colors.text,
   },
   smallIcon: {
     width: 32,
@@ -370,12 +401,10 @@ const styles = StyleSheet.create({
   dayTemp: {
     fontSize: 13,
     fontWeight: '700',
-    color: colors.textMuted,
     width: 72,
     textAlign: 'right',
   },
   emptyFc: {
     fontSize: 13,
-    color: colors.textMuted,
   },
 });

@@ -45,7 +45,12 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
             mask_yellow = cv2.inRange(hsv, np.array([15, 40, 40]), np.array([35, 255, 255]))
             mask_brown = cv2.inRange(hsv, np.array([8, 60, 40]), np.array([18, 180, 120]))
             combined = mask_green | mask_yellow | mask_brown
-            color_pass = (np.sum(combined > 0) / combined.size) >= 0.22
+            frac_combined = float(np.sum(combined > 0)) / float(combined.size)
+            frac_green = float(np.sum(mask_green > 0)) / float(mask_green.size)
+            # Real plant leaves have a meaningful green presence even when stressed/yellowing.
+            # Backgrounds dominated only by orange/brown (autumn foliage, rust, wood, soil)
+            # can pass the combined mask but lack any actual green — reject those.
+            color_pass = frac_combined >= 0.22 and frac_green >= 0.06
 
     # --- Shape check ---
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -68,4 +73,6 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
             else:
                 shape_pass = 0.1 < circularity < 0.75
 
-    return color_pass or shape_pass
+    # Both gates must pass: a leaf has BOTH leaf-like color AND a leaf-like contour.
+    # OR-gating allowed cars-on-autumn-roads / wood / rusted metal to slip through.
+    return color_pass and shape_pass
