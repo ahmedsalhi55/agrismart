@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
 import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
@@ -49,8 +50,9 @@ export function ForgotPasswordScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <View style={styles.stackRoot}>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.stackRoot}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}>
           <SectionHeader title={t(language, 'forgotTitle')} subtitle={t(language, 'forgotSubtitle')} />
           <View style={styles.card}>
@@ -72,15 +74,16 @@ export function ForgotPasswordScreen({ navigation }) {
           </TouchableOpacity>
         </ScrollView>
         <StackBackButton />
-      </View>
-    </SafeAreaView>
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   stackRoot: {
     flex: 1,

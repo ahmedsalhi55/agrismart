@@ -2,6 +2,7 @@ import { useNavigation } from '@react-navigation/native';
 import { Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { SectionHeader } from '../components/SectionHeader';
 import { WeatherWidget } from '../components/WeatherWidget';
@@ -21,8 +22,9 @@ export function HomeScreen() {
   const recentHistory = history.slice(0, 2);
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <View style={styles.headerRow}>
         <View style={styles.brand}>
           <Image
@@ -32,7 +34,6 @@ export function HomeScreen() {
             accessible
             accessibilityLabel={t(language, 'appName')}
           />
-          <Text style={[styles.subtitle, textAlignStyle]}>{t(language, 'tagline')}</Text>
         </View>
         <TouchableOpacity
           onPress={() => navigation.navigate('Settings')}
@@ -122,19 +123,20 @@ export function HomeScreen() {
 
       {/* TODO: Smart Alerts — connect to real notification/alert API */}
 
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: layout.screenPadding,
@@ -159,11 +161,6 @@ const styles = StyleSheet.create({
     width: layout.headerLogoSize,
     height: layout.headerLogoSize,
     marginLeft: layout.headerLogoLeftNudge,
-  },
-  subtitle: {
-    marginTop: -30,
-    fontSize: 14,
-    color: colors.textMuted,
   },
   settingsButton: {
     width: 40,

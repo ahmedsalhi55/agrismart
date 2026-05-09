@@ -26,9 +26,9 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
     valid = v_chan > 38
     n_pix = int(img.shape[0] * img.shape[1])
     n_valid = int(np.count_nonzero(valid))
-    if n_valid < max(64, int(0.05 * n_pix)):
-        color_pass = False
-    else:
+    strong_color_pass = False
+    moderate_color_pass = False
+    if n_valid >= max(64, int(0.05 * n_pix)):
         s_vis = s_chan[valid]
         # Walls and PC screens are low saturation uniformly
         # If more than 80% of visible pixels have S < 30, it's a flat gray/beige surface
@@ -38,19 +38,21 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
 
         mean_s_vis = float(np.mean(s_vis))
         frac_vivid = float(np.count_nonzero(s_vis >= 45)) / float(s_vis.size)
-        if mean_s_vis < 28.0 or frac_vivid < 0.12:
-            color_pass = False
-        else:
+        # Some vividness is required, but the bar is low so close-up leaves with
+        # smooth lighting still qualify.
+        if mean_s_vis >= 22.0 and frac_vivid >= 0.08:
             mask_green = cv2.inRange(hsv, np.array([25, 40, 40]), np.array([90, 255, 255]))
             mask_yellow = cv2.inRange(hsv, np.array([15, 40, 40]), np.array([35, 255, 255]))
             mask_brown = cv2.inRange(hsv, np.array([8, 60, 40]), np.array([18, 180, 120]))
             combined = mask_green | mask_yellow | mask_brown
             frac_combined = float(np.sum(combined > 0)) / float(combined.size)
             frac_green = float(np.sum(mask_green > 0)) / float(mask_green.size)
-            # Real plant leaves have a meaningful green presence even when stressed/yellowing.
-            # Backgrounds dominated only by orange/brown (autumn foliage, rust, wood, soil)
-            # can pass the combined mask but lack any actual green — reject those.
-            color_pass = frac_combined >= 0.22 and frac_green >= 0.06
+            # Strong signal: dominant green is almost certainly vegetation.
+            strong_color_pass = frac_green >= 0.18
+            # Moderate signal: leaf-ish color mix (green + yellow/brown) with at
+            # least some real green — rejects orange-only / brown-only scenes
+            # (rust, wood, soil, autumn road) that have no green at all.
+            moderate_color_pass = frac_combined >= 0.22 and frac_green >= 0.04
 
     # --- Shape check ---
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
@@ -66,13 +68,21 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
         if perimeter > 0 and area > (img_area * 0.05):  # contour must cover at least 5% of image
             circularity = (4 * np.pi * area) / (perimeter ** 2)
             rel_area = area / img_area
-            # Full-frame card / border rectangle: ~π/4 circularity; real leaves rarely fill
-            # the plane with both near-square circularity and >94% contour/image area.
-            if rel_area > 0.94 and circularity > 0.70:
+            # Reject only obvious card / border rectangles: contour fills nearly
+            # the whole frame with a near-perfect square aspect.
+            if rel_area > 0.97 and circularity > 0.85:
                 shape_pass = False
             else:
-                shape_pass = 0.1 < circularity < 0.75
+                # Real leaves span a wide circularity range (elongated lance to
+                # near-round). Keep the lower bound loose to allow filled frames.
+                shape_pass = 0.05 < circularity < 0.90
 
-    # Both gates must pass: a leaf has BOTH leaf-like color AND a leaf-like contour.
-    # OR-gating allowed cars-on-autumn-roads / wood / rusted metal to slip through.
-    return color_pass and shape_pass
+    # Tiered acceptance:
+    #   - Strong green color is enough on its own (covers full-frame close-ups
+    #     where shape detection is unreliable).
+    #   - Otherwise we still require BOTH some leaf-like color AND a leaf-like
+    #     contour, which rejects cars / wood / rust that triggered the previous
+    #     regression.
+    if strong_color_pass:
+        return True
+    return moderate_color_pass and shape_pass

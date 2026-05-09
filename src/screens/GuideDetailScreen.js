@@ -2,6 +2,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '../components/Card';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
 import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
@@ -24,47 +25,51 @@ export function GuideDetailScreen({ route, navigation }) {
       console.warn('GuideDetailScreen: missing guide param');
     }
     return (
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <View style={styles.stackRoot}>
-          <View style={styles.fallback}>
-            <Text style={styles.fallbackTitle}>{t(language, 'guideNotFound')}</Text>
-            <PrimaryButton title={t(language, 'goBack')} onPress={() => navigation.goBack()} />
+      <ScreenBackground>
+        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+          <View style={styles.stackRoot}>
+            <View style={styles.fallback}>
+              <Text style={styles.fallbackTitle}>{t(language, 'guideNotFound')}</Text>
+              <PrimaryButton title={t(language, 'goBack')} onPress={() => navigation.goBack()} />
+            </View>
+            <StackBackButton />
           </View>
-          <StackBackButton />
-        </View>
-      </SafeAreaView>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <View style={styles.stackRoot}>
-        <ScrollView
-          style={styles.container}
-          contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}
-        >
-          <SectionHeader title={guide.name?.[language] || guide.name?.fr} align={align} />
-      {guide.sections?.map((section) => (
-        <Card key={section.key} style={styles.card}>
-          <Text style={[styles.sectionTitle, textAlignStyle]}>
-            {section.title?.[language] || section.title?.fr}
-          </Text>
-          <Text style={[styles.sectionBody, textAlignStyle]}>
-            {section.content?.[language] || section.content?.fr}
-          </Text>
-        </Card>
-      ))}
-      </ScrollView>
-        <StackBackButton />
-      </View>
-    </SafeAreaView>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.stackRoot}>
+          <ScrollView
+            style={styles.container}
+            contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}
+          >
+            <SectionHeader title={guide.name?.[language] || guide.name?.fr} align={align} />
+            {guide.sections?.map((section) => (
+              <Card key={section.key} style={styles.card}>
+                <Text style={[styles.sectionTitle, textAlignStyle]}>
+                  {section.title?.[language] || section.title?.fr}
+                </Text>
+                <Text style={[styles.sectionBody, textAlignStyle]}>
+                  {section.content?.[language] || section.content?.fr}
+                </Text>
+              </Card>
+            ))}
+          </ScrollView>
+          <StackBackButton />
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   stackRoot: {
     flex: 1,
@@ -73,7 +78,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: layout.screenPadding,

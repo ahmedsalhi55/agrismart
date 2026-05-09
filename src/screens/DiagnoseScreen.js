@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, StyleSheet, 
 import * as ImagePicker from 'expo-image-picker';
 import { Card } from '../components/Card';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
@@ -108,8 +109,9 @@ export function DiagnoseScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <SectionHeader title={t(language, 'diagnoseTitle')} subtitle={t(language, 'diagnoseSubtitle')} align={align} />
       <View style={styles.preview}>
         {previewData?.uri ? (
@@ -157,19 +159,20 @@ export function DiagnoseScreen({ navigation }) {
           <Text style={[styles.loadingText, textAlignStyle]}>{statusMessage || t(language, 'analysisPreparing')}</Text>
         </View>
       ) : null}
-      </ScrollView>
-    </SafeAreaView>
+        </ScrollView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: layout.screenPadding,

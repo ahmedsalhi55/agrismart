@@ -9,8 +9,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { useApp } from '../context/AppContext';
-import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
 
@@ -132,7 +132,7 @@ export function SplashAnimationScreen({ navigation }) {
   }, [authToken, navigation, opacity, scale, translateX, translateY, taglineOpacity, target]);
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    <ScreenBackground style={styles.root}>
       <Animated.Image
         source={require('../../assets/logo.png')}
         style={{
@@ -155,7 +155,7 @@ export function SplashAnimationScreen({ navigation }) {
       >
         Diagnostic intelligent
       </Animated.Text>
-    </View>
+    </ScreenBackground>
   );
 }
 

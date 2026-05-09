@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { StackBackButton } from '../components/StackBackButton';
 import { analyzeImage } from '../services/mlService';
 import { classifyAnalysisError } from '../utils/analysisErrors';
@@ -79,58 +80,62 @@ export function AnalysisScreen({ navigation, route }) {
     // Show server message if available, fallback to localized string
     const errorMsg = invalidLeafMessage || t(language, 'predictInvalidLeaf');
     return (
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <View style={styles.overlayRoot}>
-          <ScrollView
-            style={styles.leafErrorScroll}
-            contentContainerStyle={[
-              styles.leafErrorScrollContent,
-              { paddingTop: stackBackContentPaddingTop(insets.top) },
-            ]}
-            keyboardShouldPersistTaps="handled"
-          >
-            <View style={styles.leafErrorInner}>
-              <View style={styles.leafIconCircle}>
-                <View style={styles.leafIconLayer}>
-                  <Ionicons name="leaf-outline" size={48} color="#1a3c2e" />
-                  <View style={styles.leafWarningBadge} accessibilityLabel="Warning">
-                    <Ionicons name="alert-circle" size={22} color="#C62828" />
+      <ScreenBackground>
+        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+          <View style={styles.overlayRoot}>
+            <ScrollView
+              style={styles.leafErrorScroll}
+              contentContainerStyle={[
+                styles.leafErrorScrollContent,
+                { paddingTop: stackBackContentPaddingTop(insets.top) },
+              ]}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.leafErrorInner}>
+                <View style={styles.leafIconCircle}>
+                  <View style={styles.leafIconLayer}>
+                    <Ionicons name="leaf-outline" size={48} color="#1a3c2e" />
+                    <View style={styles.leafWarningBadge} accessibilityLabel="Warning">
+                      <Ionicons name="alert-circle" size={22} color="#C62828" />
+                    </View>
                   </View>
                 </View>
+                <Text style={styles.leafErrorTitle}>{invalidLeafTitle}</Text>
+                <Text style={styles.leafErrorSubtitle}>{errorMsg}</Text>
+                <PrimaryButton
+                  style={styles.leafRetryButton}
+                  title={t(language, 'retryPhoto')}
+                  onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
+                />
               </View>
-              <Text style={styles.leafErrorTitle}>{invalidLeafTitle}</Text>
-              <Text style={styles.leafErrorSubtitle}>{errorMsg}</Text>
-              <PrimaryButton
-                style={styles.leafRetryButton}
-                title={t(language, 'retryPhoto')}
-                onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
-              />
-            </View>
-          </ScrollView>
-          <StackBackButton />
-        </View>
-      </SafeAreaView>
+            </ScrollView>
+            <StackBackButton />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <View style={styles.overlayRoot}>
-        <View style={styles.container}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.title}>{t(language, 'analysisTitle')}</Text>
-          <Text style={styles.subtitle}>{stepLabels[step] || t(language, 'analysisSubtitle')}</Text>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.overlayRoot}>
+          <View style={styles.container}>
+            <ActivityIndicator size="large" color={colors.primary} />
+            <Text style={styles.title}>{t(language, 'analysisTitle')}</Text>
+            <Text style={styles.subtitle}>{stepLabels[step] || t(language, 'analysisSubtitle')}</Text>
+          </View>
+          <StackBackButton />
         </View>
-        <StackBackButton />
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   overlayRoot: {
     flex: 1,
@@ -157,14 +162,14 @@ const styles = StyleSheet.create({
   },
   leafErrorScroll: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   leafErrorScrollContent: {
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 24,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   leafErrorInner: {
     width: '100%',

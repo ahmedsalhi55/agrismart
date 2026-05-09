@@ -2,6 +2,7 @@ import { FlatList, Image, SafeAreaView, StyleSheet, Text, TouchableOpacity, View
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
 import { EmptyState } from '../components/EmptyState';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
@@ -45,8 +46,9 @@ export function HistoryScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.container}>
         <View style={styles.headerRow}>
           <View style={styles.headerTitleWrap}>
             <SectionHeader title={t(language, 'recentHistory')} align={align} />
@@ -99,19 +101,20 @@ export function HistoryScreen({ navigation }) {
             )}
           />
         )}
-      </View>
-    </SafeAreaView>
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
     paddingHorizontal: layout.screenPadding,
     paddingVertical: layout.screenPadding,
   },

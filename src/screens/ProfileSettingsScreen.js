@@ -15,6 +15,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { StackBackButton } from '../components/StackBackButton';
 import { PROFILE_PIC_STORAGE_KEY, USERNAME_STORAGE_KEY } from '../constants/profileStorageKeys';
 import { useApp } from '../context/AppContext';
@@ -120,8 +121,9 @@ export function ProfileSettingsScreen() {
   const badgeCornerStyle = isRtl ? { left: 2, right: undefined } : { right: 2, left: undefined };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <View style={styles.flex}>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.flex}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={[
@@ -175,15 +177,16 @@ export function ProfileSettingsScreen() {
           <PrimaryButton title={t(language, 'saveProfile')} onPress={handleSaveUsername} />
         </ScrollView>
         <StackBackButton />
-      </View>
-    </SafeAreaView>
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   flex: {
     flex: 1,
@@ -191,7 +194,7 @@ const styles = StyleSheet.create({
   },
   scroll: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: layout.screenPadding,

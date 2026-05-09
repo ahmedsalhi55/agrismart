@@ -18,6 +18,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '../components/Card';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
 import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
@@ -127,8 +128,9 @@ export function SettingsScreen() {
     profileUsername.trim().length > 0 ? profileUsername.trim() : t(language, 'profileDefaultName');
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <View style={styles.flex}>
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.flex}>
         <ScrollView
           style={styles.container}
           contentContainerStyle={[
@@ -204,8 +206,9 @@ export function SettingsScreen() {
           </View>
         </ScrollView>
         <StackBackButton />
-      </View>
-    </SafeAreaView>
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
@@ -214,7 +217,7 @@ const THUMB_SIZE = 48;
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   flex: {
     flex: 1,
@@ -222,7 +225,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   content: {
     paddingHorizontal: layout.screenPadding,

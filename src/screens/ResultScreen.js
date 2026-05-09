@@ -3,6 +3,7 @@ import { Image, Platform, ScrollView, StyleSheet, Text, View, useWindowDimension
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Card } from '../components/Card';
 import { PrimaryButton } from '../components/PrimaryButton';
+import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
 import { StackBackButton } from '../components/StackBackButton';
 import { useApp } from '../context/AppContext';
@@ -162,24 +163,26 @@ export function ResultScreen({ navigation, route }) {
                   ? `\n${errorMessage}`
                   : '';
     return (
-      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-        <View style={styles.stackRoot}>
-          <ScrollView
-            contentContainerStyle={[
-              styles.errorContainer,
-              { paddingTop: stackBackContentPaddingTop(insets.top) },
-            ]}
-          >
-            <Text style={styles.errorTitle}>{t(language, 'alertError')}</Text>
-            <Text style={styles.errorBody} selectable>{`${t(language, 'alertErrorBody')}${details}`}</Text>
-            <PrimaryButton
-              title={t(language, 'retryPhoto')}
-              onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
-            />
-          </ScrollView>
-          <StackBackButton />
-        </View>
-      </SafeAreaView>
+      <ScreenBackground>
+        <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+          <View style={styles.stackRoot}>
+            <ScrollView
+              contentContainerStyle={[
+                styles.errorContainer,
+                { paddingTop: stackBackContentPaddingTop(insets.top) },
+              ]}
+            >
+              <Text style={styles.errorTitle}>{t(language, 'alertError')}</Text>
+              <Text style={styles.errorBody} selectable>{`${t(language, 'alertErrorBody')}${details}`}</Text>
+              <PrimaryButton
+                title={t(language, 'retryPhoto')}
+                onPress={() => navigation.navigate('MainTabs', { screen: 'Diagnose' })}
+              />
+            </ScrollView>
+            <StackBackButton />
+          </View>
+        </SafeAreaView>
+      </ScreenBackground>
     );
   }
 
@@ -216,16 +219,17 @@ export function ResultScreen({ navigation, route }) {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea} edges={['bottom']}>
-      <View style={styles.stackRoot}>
-        <ScrollView
-          style={styles.container}
-          contentContainerStyle={[
-            styles.content,
-            { paddingTop: stackBackContentPaddingTop(insets.top) },
-          ]}
-        >
-          <SectionHeader title={t(language, 'resultTitle')} align={align} />
+    <ScreenBackground>
+      <SafeAreaView style={styles.safeArea} edges={['bottom']}>
+        <View style={styles.stackRoot}>
+          <ScrollView
+            style={styles.container}
+            contentContainerStyle={[
+              styles.content,
+              { paddingTop: stackBackContentPaddingTop(insets.top) },
+            ]}
+          >
+            <SectionHeader title={t(language, 'resultTitle')} align={align} />
       <Card style={styles.imageCard}>
         <Image
           source={{ uri: diagnosis.imageUri }}
@@ -287,10 +291,11 @@ export function ResultScreen({ navigation, route }) {
         disabled={reportBusy}
         style={styles.exportPdfButton}
       />
-      </ScrollView>
-      <StackBackButton />
-      </View>
-    </SafeAreaView>
+          </ScrollView>
+          <StackBackButton />
+        </View>
+      </SafeAreaView>
+    </ScreenBackground>
   );
 }
 
@@ -410,7 +415,7 @@ const mlStyles = StyleSheet.create({
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
     ...(Platform.OS === 'web' ? { maxHeight: '100vh' } : {}),
   },
   stackRoot: {
@@ -420,7 +425,7 @@ const styles = StyleSheet.create({
   },
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
     ...(Platform.OS === 'web' ? { overflow: 'auto' } : {}),
   },
   content: {
