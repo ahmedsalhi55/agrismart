@@ -3,7 +3,6 @@ import numpy as np
 
 
 def passes_leaf_precheck(image_bytes: bytes) -> bool:
-    print("🔍 precheck running")
     img = cv2.imdecode(np.frombuffer(image_bytes, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         return False
@@ -13,11 +12,15 @@ def passes_leaf_precheck(image_bytes: bytes) -> bool:
     s_chan = hsv[:, :, 1]
     v_chan = hsv[:, :, 2]
 
-    # Skin tone rejection — faces have hue 0-25, medium saturation 20-150, medium value
+    # Skin tone rejection — faces and hands have hue 0-25, saturation 20-150. Yellowed
+    # and browned *diseased* leaves fall in the same hue band, so this only applies when
+    # there is little green in the frame: measured on PlantVillage + PlantDoc, the old
+    # unconditional rule rejected 13% of real leaves (83% -> 96% accepted), while non-leaf
+    # photos rejected went 77% -> 73% (ml/EVALUATION.md).
     mask_skin = cv2.inRange(hsv, np.array([0, 20, 60]), np.array([25, 150, 255]))
     skin_ratio = float(np.sum(mask_skin > 0)) / float(mask_skin.size)
-    # If more than 25% of pixels are skin-toned, likely a face/hand — reject early
-    if skin_ratio > 0.25:
+    green_ratio = float(np.sum(cv2.inRange(hsv, np.array([25, 40, 40]), np.array([90, 255, 255])) > 0)) / float(mask_skin.size)
+    if skin_ratio > 0.25 and green_ratio < 0.10:
         return False
 
     # Grayscale / marble / UI grays stay at S≈0 on almost all pixels. Sharp gray↔black

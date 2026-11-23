@@ -25,6 +25,7 @@ import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
+import { inputFont, typeStyle } from '../theme/type';
 
 const AVATAR_SIZE = 100;
 
@@ -131,7 +132,7 @@ export function ProfileSettingsScreen() {
             { paddingTop: stackBackContentPaddingTop(insets.top) },
           ]}
         >
-          <Text style={[styles.screenTitle, textAlignStyle]}>{t(language, 'profileSettingsTitle')}</Text>
+          <Text style={[typeStyle('title', language), styles.screenTitle, textAlignStyle]}>{t(language, 'profileSettingsTitle')}</Text>
 
           <View style={styles.avatarBlock}>
             <TouchableOpacity
@@ -145,7 +146,7 @@ export function ProfileSettingsScreen() {
                 {profileUri ? (
                   <Image source={{ uri: profileUri }} style={styles.avatarImage} />
                 ) : initials ? (
-                  <Text style={styles.avatarInitials}>{initials}</Text>
+                  <Text style={[typeStyle('display', language), styles.avatarInitials]}>{initials}</Text>
                 ) : (
                   <Ionicons name="person" size={44} color={colors.textMuted} />
                 )}
@@ -156,14 +157,14 @@ export function ProfileSettingsScreen() {
             </TouchableOpacity>
           </View>
 
-          <Text style={[styles.fieldLabel, textAlignStyle]}>{t(language, 'usernameLabel')}</Text>
+          <Text style={[typeStyle('smallStrong', language), styles.fieldLabel, textAlignStyle]}>{t(language, 'usernameLabel')}</Text>
           <TextInput
             value={username}
             onChangeText={(v) => {
               setUsername(v);
               if (usernameError) setUsernameError('');
             }}
-            style={[styles.input, textAlignStyle]}
+            style={[styles.input, inputFont(language), textAlignStyle]}
             placeholder={t(language, 'profileDefaultName')}
             placeholderTextColor={colors.textMuted}
             autoCapitalize="none"
@@ -171,7 +172,7 @@ export function ProfileSettingsScreen() {
             maxLength={50}
           />
           {usernameError ? (
-            <Text style={[styles.inlineError, textAlignStyle]}>{usernameError}</Text>
+            <Text style={[typeStyle('small', language), styles.inlineError, textAlignStyle]}>{usernameError}</Text>
           ) : null}
 
           <PrimaryButton title={t(language, 'saveProfile')} onPress={handleSaveUsername} />
@@ -205,8 +206,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   screenTitle: {
-    fontSize: 20,
-    fontWeight: '800',
     color: colors.text,
     marginBottom: spacing.sm,
   },
@@ -236,8 +235,6 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   avatarInitials: {
-    fontSize: 34,
-    fontWeight: '800',
     color: colors.primary,
   },
   avatarBadge: {
@@ -253,8 +250,6 @@ const styles = StyleSheet.create({
     borderColor: colors.surface,
   },
   fieldLabel: {
-    fontSize: 14,
-    fontWeight: '700',
     color: colors.text,
   },
   input: {
@@ -262,13 +257,10 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: spacing.sm,
-    fontSize: 15,
     color: colors.text,
     backgroundColor: colors.surface,
   },
   inlineError: {
-    fontSize: 13,
     color: colors.danger,
-    fontWeight: '600',
   },
 });

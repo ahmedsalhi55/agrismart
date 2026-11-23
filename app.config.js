@@ -1,83 +1,74 @@
-require('dotenv').config({ path: require('path').resolve(__dirname, '.env') });
+// Brand colours for native chrome (splash, icon background, browser theme,
+// notification accent) — the same values as src/theme/colors.js, which this
+// CommonJS config can't import.
+const IVORY = '#F4EFE3';
+const FOREST_DEEP = '#0E2419';
+const FOREST = '#173A28';
 
-const appJson = require('./app.json');
-
-module.exports = {
-  expo: {
-    ...appJson.expo,
-    icon: './assets/logo.png',
-    splash: {
-      image: './assets/logo.png',
-      resizeMode: 'contain',
-      backgroundColor: '#f0f5f0',
-    },
-    experiments: {
-      newArchEnabled: true,
-    },
-    ios: {
-      ...appJson.expo.ios,
-      infoPlist: {
-        ...appJson.expo.ios?.infoPlist,
-        UIBackgroundModes: [...new Set([...(appJson.expo.ios?.infoPlist?.UIBackgroundModes || []), 'fetch'])],
-        NSLocationWhenInUseUsageDescription:
-          appJson.expo.ios?.infoPlist?.NSLocationWhenInUseUsageDescription ||
-          'La position permet la météo locale et les alertes pour vos cultures.',
-      },
-    },
-    android: {
-      ...appJson.expo.android,
-      adaptiveIcon: {
-        foregroundImage: './assets/logo.png',
-        backgroundColor: '#f0f5f0',
-      },
-    },
-    web: {
-      ...appJson.expo.web,
-      favicon: './assets/favicon.png',
-      name: 'AgriSmart',
-      shortName: 'AgriSmart',
-      description: 'Diagnostic intelligent et guide local pour agriculteurs tunisiens.',
-      themeColor: '#2d7a3a',
-      backgroundColor: '#f0f5f0',
-      manifest: {
-        icons: [
-          {
-            src: './assets/logo.png',
-            sizes: '192x192',
-            type: 'image/png',
-          },
-          {
-            src: './assets/logo.png',
-            sizes: '512x512',
-            type: 'image/png',
-          },
-        ],
-      },
-    },
-    plugins: [
-      [
-        'expo-location',
-        {
-          locationWhenInUsePermission:
-            'AgriSmart utilise votre position pour la météo locale et des alertes culturales.',
-        },
-      ],
-      [
-        'expo-notifications',
-        {
-          icon: './assets/icon.png',
-          color: '#3C8D5B',
-          sounds: [],
-        },
-      ],
-      'expo-background-fetch',
-    ],
-    extra: {
-      ...appJson.expo.extra,
-      openWeatherMapApiKey:
-        process.env.OPENWEATHERMAP_API_KEY ||
-        process.env.EXPO_PUBLIC_OPENWEATHERMAP_API_KEY ||
-        '',
+/**
+ * Dynamic config layered on app.json. Expo passes app.json's `expo` object as
+ * `config`; spreading it (rather than re-requiring app.json) is what expo-doctor
+ * expects. `newArchEnabled` lives at the top level in app.json — the old
+ * `experiments.newArchEnabled` here was not a valid key and failed schema checks.
+ */
+module.exports = ({ config }) => ({
+  ...config,
+  icon: './assets/logo.png',
+  splash: {
+    image: './assets/logo.png',
+    resizeMode: 'contain',
+    backgroundColor: IVORY,
+  },
+  ios: {
+    ...config.ios,
+    infoPlist: {
+      ...config.ios?.infoPlist,
+      UIBackgroundModes: [...new Set([...(config.ios?.infoPlist?.UIBackgroundModes || []), 'fetch'])],
+      NSLocationWhenInUseUsageDescription:
+        config.ios?.infoPlist?.NSLocationWhenInUseUsageDescription ||
+        'La position permet la météo locale et les alertes pour vos cultures.',
     },
   },
-};
+  android: {
+    ...config.android,
+    adaptiveIcon: {
+      foregroundImage: './assets/logo.png',
+      backgroundColor: IVORY,
+    },
+  },
+  web: {
+    ...config.web,
+    favicon: './assets/favicon.png',
+    name: 'AgriSmart',
+    shortName: 'AgriSmart',
+    description: 'Diagnostic intelligent et guide local pour agriculteurs tunisiens.',
+    themeColor: FOREST_DEEP,
+    backgroundColor: IVORY,
+    manifest: {
+      icons: [
+        { src: './assets/logo.png', sizes: '192x192', type: 'image/png' },
+        { src: './assets/logo.png', sizes: '512x512', type: 'image/png' },
+      ],
+    },
+  },
+  plugins: [
+    [
+      'expo-location',
+      {
+        locationWhenInUsePermission: 'AgriSmart utilise votre position pour la météo locale et des alertes culturales.',
+      },
+    ],
+    [
+      'expo-notifications',
+      {
+        icon: './assets/icon.png',
+        color: FOREST,
+        sounds: [],
+      },
+    ],
+    'expo-background-fetch',
+    // Plays the bundled voice only: no microphone permission (see the plugin).
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false }],
+    './plugins/withPlaybackOnlyAudio',
+  ],
+});

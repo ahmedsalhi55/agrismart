@@ -12,6 +12,7 @@ import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
+import { inputFont, typeStyle } from '../theme/type';
 
 export function ResetPasswordScreen({ navigation, route }) {
   const { language } = useApp();
@@ -29,9 +30,10 @@ export function ResetPasswordScreen({ navigation, route }) {
   }
 
   function goToLogin() {
+    // Keep the app underneath so a successful login can go back to it.
     navigation.reset({
-      index: 0,
-      routes: [{ name: 'Login' }],
+      index: 1,
+      routes: [{ name: 'MainTabs' }, { name: 'Login' }],
     });
   }
 
@@ -102,44 +104,44 @@ export function ResetPasswordScreen({ navigation, route }) {
             subtitle={`${t(language, 'resetCodeSent')} ${email}`}
           />
           <View style={styles.card}>
-            <Text style={styles.label}>{t(language, 'verificationCodeLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'verificationCodeLabel')}</Text>
             <TextInput
               value={code}
               onChangeText={(value) => setCode(normalizeCode(value))}
               keyboardType="number-pad"
               maxLength={6}
-              style={[styles.input, styles.codeInput]}
+              style={[styles.input, inputFont(language), styles.codeInput]}
               placeholder="000000"
               placeholderTextColor={colors.textMuted}
             />
-            <Text style={styles.label}>{t(language, 'newPasswordLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'newPasswordLabel')}</Text>
             <TextInput
               value={newPassword}
               onChangeText={setNewPassword}
               secureTextEntry
-              style={styles.input}
+              style={[styles.input, inputFont(language)]}
               placeholder={'\u2022'.repeat(8)}
               placeholderTextColor={colors.textMuted}
             />
-            <Text style={styles.label}>{t(language, 'confirmPasswordLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'confirmPasswordLabel')}</Text>
             <TextInput
               value={confirmPassword}
               onChangeText={setConfirmPassword}
               secureTextEntry
-              style={styles.input}
+              style={[styles.input, inputFont(language)]}
               placeholder={'\u2022'.repeat(8)}
               placeholderTextColor={colors.textMuted}
             />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? <Text style={[typeStyle('small', language), styles.error]}>{error}</Text> : null}
             <PrimaryButton title={t(language, 'resetButton')} onPress={handleReset} disabled={loading} />
           </View>
           <TouchableOpacity onPress={handleResend} disabled={resending}>
-            <Text style={styles.link}>
+            <Text style={[typeStyle('smallStrong', language), styles.link]}>
               {resending ? t(language, 'resending') : t(language, 'resendCode')}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate('Login')}>
-            <Text style={styles.link}>{t(language, 'backToLogin')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.link]}>{t(language, 'backToLogin')}</Text>
           </TouchableOpacity>
         </ScrollView>
         <StackBackButton />
@@ -176,8 +178,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
     color: colors.text,
   },
   input: {
@@ -185,22 +185,18 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: spacing.sm,
-    fontSize: 14,
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
   },
   codeInput: {
     fontSize: 24,
-    fontWeight: '700',
     letterSpacing: 8,
     textAlign: 'center',
   },
   link: {
     color: colors.primary,
-    fontWeight: '700',
   },
   error: {
     color: colors.danger,
-    fontSize: 12,
   },
 });

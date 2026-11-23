@@ -1,0 +1,522 @@
+{
+ "id": "sfax-olive-2023",
+ "lat": 34.5835,
+ "lon": 10.327,
+ "date": "2026-11-22",
+ "crop": "olive",
+ "place": {
+  "ar": "غابة زيتون جنوب غرب صفاقس",
+  "fr": "Oliveraie au sud-ouest de Sfax"
+ },
+ "builtAt": "2026-11-22",
+ "report": {
+  "point": {
+   "lat": 34.5835,
+   "lon": 10.327
+  },
+  "date": "2026-11-22",
+  "radiusM": 500,
+  "series": [
+   {
+    "date": "2026-06-25",
+    "ndvi": 0.102,
+    "ndmi": -0.128,
+    "wet": false,
+    "cloud": 0.5,
+    "valid": 1
+   },
+   {
+    "date": "2026-06-28",
+    "ndvi": 0.097,
+    "ndmi": -0.134,
+    "wet": false,
+    "cloud": 0.2,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-03",
+    "ndvi": 0.106,
+    "ndmi": -0.124,
+    "wet": true,
+    "cloud": 2.2,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-05",
+    "ndvi": 0.098,
+    "ndmi": -0.127,
+    "wet": true,
+    "cloud": 1.2,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-08",
+    "ndvi": 0.106,
+    "ndmi": -0.132,
+    "wet": false,
+    "cloud": 0.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-13",
+    "ndvi": 0.107,
+    "ndmi": -0.134,
+    "wet": false,
+    "cloud": 0.2,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-15",
+    "ndvi": 0.108,
+    "ndmi": -0.128,
+    "wet": false,
+    "cloud": 0.6,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-18",
+    "ndvi": 0.108,
+    "ndmi": -0.129,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-23",
+    "ndvi": 0.111,
+    "ndmi": -0.128,
+    "wet": false,
+    "cloud": 9.4,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-25",
+    "ndvi": 0.094,
+    "ndmi": -0.124,
+    "wet": false,
+    "cloud": 0.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-07-28",
+    "ndvi": 0.098,
+    "ndmi": -0.126,
+    "wet": false,
+    "cloud": 27.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-02",
+    "ndvi": 0.101,
+    "ndmi": -0.131,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-04",
+    "ndvi": 0.092,
+    "ndmi": -0.13,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-07",
+    "ndvi": 0.089,
+    "ndmi": -0.132,
+    "wet": false,
+    "cloud": 2,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-12",
+    "ndvi": 0.101,
+    "ndmi": -0.131,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-14",
+    "ndvi": 0.088,
+    "ndmi": -0.135,
+    "wet": false,
+    "cloud": 7.5,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-17",
+    "ndvi": 0.096,
+    "ndmi": -0.136,
+    "wet": false,
+    "cloud": 0.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-22",
+    "ndvi": 0.095,
+    "ndmi": -0.131,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-24",
+    "ndvi": 0.093,
+    "ndmi": -0.121,
+    "wet": false,
+    "cloud": 0.2,
+    "valid": 1
+   },
+   {
+    "date": "2026-08-27",
+    "ndvi": 0.102,
+    "ndmi": -0.128,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-09-01",
+    "ndvi": 0.092,
+    "ndmi": -0.118,
+    "wet": false,
+    "cloud": 0.5,
+    "valid": 1
+   },
+   {
+    "date": "2026-09-03",
+    "ndvi": 0.092,
+    "ndmi": -0.131,
+    "wet": false,
+    "cloud": 0,
+    "valid": 1
+   },
+   {
+    "date": "2026-09-06",
+    "ndvi": 0.095,
+    "ndmi": -0.131,
+    "wet": false,
+    "cloud": 2.2,
+    "valid": 1
+   },
+   {
+    "date": "2026-09-16",
+    "ndvi": 0.096,
+    "ndmi": -0.133,
+    "wet": false,
+    "cloud": 3.6,
+    "valid": 1
+   },
+   {
+    "date": "2026-09-21",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 31,
+    "valid": 0.02
+   },
+   {
+    "date": "2026-09-23",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 28.4,
+    "valid": 0
+   },
+   {
+    "date": "2026-09-26",
+    "ndvi": 0.1,
+    "ndmi": -0.115,
+    "wet": false,
+    "cloud": 5.6,
+    "valid": 1
+   },
+   {
+    "date": "2026-10-01",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 23.4,
+    "valid": 0
+   },
+   {
+    "date": "2026-10-03",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 31.1,
+    "valid": 0
+   },
+   {
+    "date": "2026-10-06",
+    "ndvi": 0.103,
+    "ndmi": -0.108,
+    "wet": false,
+    "cloud": 0.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-10-13",
+    "ndvi": 0.099,
+    "ndmi": -0.107,
+    "wet": false,
+    "cloud": 3.6,
+    "valid": 1
+   },
+   {
+    "date": "2026-10-16",
+    "ndvi": 0.111,
+    "ndmi": -0.103,
+    "wet": false,
+    "cloud": 0.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-10-21",
+    "ndvi": 0.098,
+    "ndmi": -0.105,
+    "wet": false,
+    "cloud": 21.7,
+    "valid": 0.98
+   },
+   {
+    "date": "2026-10-26",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 44.5,
+    "valid": 0.43
+   },
+   {
+    "date": "2026-10-31",
+    "ndvi": 0.12,
+    "ndmi": -0.07,
+    "wet": true,
+    "cloud": 19.5,
+    "valid": 1
+   },
+   {
+    "date": "2026-11-02",
+    "ndvi": 0.084,
+    "ndmi": -0.051,
+    "wet": true,
+    "cloud": 20.1,
+    "valid": 1
+   },
+   {
+    "date": "2026-11-05",
+    "ndvi": 0.085,
+    "ndmi": -0.065,
+    "wet": false,
+    "cloud": 38.5,
+    "valid": 0.86
+   },
+   {
+    "date": "2026-11-10",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 31.4,
+    "valid": 0
+   },
+   {
+    "date": "2026-11-15",
+    "ndvi": null,
+    "ndmi": null,
+    "wet": false,
+    "cloud": 21.1,
+    "valid": 0.77
+   }
+  ],
+  "current": {
+   "ndvi": 0.085,
+   "ndmi": -0.065,
+   "dates": 3,
+   "waterDates": 1,
+   "from": "2026-10-31",
+   "to": "2026-11-05"
+  },
+  "years": [
+   {
+    "year": 2017,
+    "ndvi": 0.128,
+    "ndmi": -0.066,
+    "dates": 9,
+    "waterDates": 7
+   },
+   {
+    "year": 2018,
+    "ndvi": 0.135,
+    "ndmi": -0.081,
+    "dates": 10,
+    "waterDates": 10
+   },
+   {
+    "year": 2019,
+    "ndvi": 0.154,
+    "ndmi": -0.063,
+    "dates": 9,
+    "waterDates": 7
+   },
+   {
+    "year": 2020,
+    "ndvi": 0.11,
+    "ndmi": -0.097,
+    "dates": 7,
+    "waterDates": 7
+   },
+   {
+    "year": 2021,
+    "ndvi": 0.107,
+    "ndmi": -0.1,
+    "dates": 6,
+    "waterDates": 4
+   },
+   {
+    "year": 2022,
+    "ndvi": 0.101,
+    "ndmi": -0.108,
+    "dates": 9,
+    "waterDates": 9
+   },
+   {
+    "year": 2023,
+    "ndvi": 0.092,
+    "ndmi": -0.107,
+    "dates": 8,
+    "waterDates": 6
+   },
+   {
+    "year": 2024,
+    "ndvi": 0.154,
+    "ndmi": -0.056,
+    "dates": 6,
+    "waterDates": 6
+   },
+   {
+    "year": 2025,
+    "ndvi": 0.131,
+    "ndmi": -0.104,
+    "dates": 10,
+    "waterDates": 9
+   }
+  ],
+  "verdict": {
+   "status": "much_lower",
+   "change": -0.336,
+   "rank": 1,
+   "of": 10,
+   "median": 0.128,
+   "min": 0.092,
+   "max": 0.154
+  },
+  "water": {
+   "status": "normal",
+   "diff": 0.032,
+   "z": 1.96,
+   "rank": 8,
+   "of": 10,
+   "median": -0.097,
+   "min": -0.108,
+   "max": -0.056
+  },
+  "rain": {
+   "windowDays": 60,
+   "from": "2026-09-24",
+   "to": "2026-11-22",
+   "mm": 28.5,
+   "normal": 34,
+   "ratio": 0.84,
+   "status": "normal",
+   "years": [
+    {
+     "year": 2017,
+     "mm": 83.9
+    },
+    {
+     "year": 2018,
+     "mm": 43.5
+    },
+    {
+     "year": 2019,
+     "mm": 34
+    },
+    {
+     "year": 2020,
+     "mm": 18
+    },
+    {
+     "year": 2021,
+     "mm": 19.5
+    },
+    {
+     "year": 2022,
+     "mm": 15.6
+    },
+    {
+     "year": 2023,
+     "mm": 7.6
+    },
+    {
+     "year": 2024,
+     "mm": 62.9
+    },
+    {
+     "year": 2025,
+     "mm": 42.6
+    }
+   ],
+   "wetPasses": [
+    {
+     "date": "2026-10-31",
+     "mm": 10
+    },
+    {
+     "date": "2026-11-02",
+     "mm": 10.9
+    }
+   ],
+   "source": "Open-Meteo (ERA5 reanalysis), ~25 km grid"
+  },
+  "combined": {
+   "pattern": "not_water",
+   "rainExplains": false,
+   "rainNormal": false,
+   "wetSoil": true
+  },
+  "image": {
+   "item": "S2C_MSIL2A_20261031T100141_R122_T32SPD_20261031T124203",
+   "date": "2026-10-31",
+   "cloud": 19.5,
+   "bbox": [
+    10.31391,
+    34.57272,
+    10.34009,
+    34.59428
+   ]
+  },
+  "method": {
+   "source": "Copernicus Sentinel-2 L2A (ESA) via Microsoft Planetary Computer",
+   "resolutionM": 10,
+   "radiusM": 500,
+   "windowDays": 30,
+   "recentDays": 30,
+   "minValid": 0.8,
+   "firstYear": 2017,
+   "ndmiResolutionM": 20,
+   "waterRule": {
+    "minGap": 0.02,
+    "z": 1.5,
+    "minScale": 0.01
+   },
+   "wetSoil": {
+    "mm": 5,
+    "days": 3
+   },
+   "rainWindowDays": 60,
+   "rainSource": "Open-Meteo historical weather (ERA5 reanalysis, ~25 km)"
+  }
+ }
+}

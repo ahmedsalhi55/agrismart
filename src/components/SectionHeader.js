@@ -1,31 +1,28 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { colors } from '../theme/colors';
+import { StyleSheet, View } from 'react-native';
+import { useApp } from '../context/AppContext';
 import { spacing } from '../theme/spacing';
+import { T } from './agri';
 
-export function SectionHeader({ title, subtitle, align = 'left' }) {
-  const writingDirection = align === 'right' ? 'rtl' : 'ltr';
+/**
+ * Screen heading for the account and settings screens. Reads the language itself —
+ * some callers never passed `align`, so their Arabic titles sat left-aligned.
+ */
+export function SectionHeader({ title, subtitle }) {
+  const { language } = useApp();
   return (
     <View style={styles.container}>
-      <Text style={[styles.title, { textAlign: align, writingDirection }]}>{title}</Text>
+      <T language={language} variant="title" accessibilityRole="header">
+        {title}
+      </T>
       {subtitle ? (
-        <Text style={[styles.subtitle, { textAlign: align, writingDirection }]}>{subtitle}</Text>
+        <T language={language} variant="small" style={{ marginTop: spacing.xs }}>
+          {subtitle}
+        </T>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginBottom: spacing.sm,
-  },
-  title: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  subtitle: {
-    marginTop: spacing.xs,
-    fontSize: 14,
-    color: colors.textMuted,
-  },
+  container: { marginBottom: spacing.md },
 });

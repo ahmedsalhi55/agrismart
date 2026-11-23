@@ -1,38 +1,9 @@
+import { agriStrings } from './agri';
+
 export const strings = {
   ar: {
     appName: '\u0623\u063a\u0631\u064a \u0633\u0645\u0627\u0631\u062a',
-    tagline: '\u062a\u0634\u062e\u064a\u0635 \u0630\u0643\u064a \u0648\u062f\u0644\u064a\u0644 \u0632\u0631\u0627\u0639\u064a \u0645\u062d\u0644\u064a \u0644\u0644\u0641\u0644\u0627\u062d \u0627\u0644\u062a\u0648\u0646\u0633\u064a.',
-    quickActions: '\u062e\u062f\u0645\u0627\u062a \u0633\u0631\u064a\u0639\u0629',
-    quickDiagnose: '\u062a\u0634\u062e\u064a\u0635 \u0641\u0648\u0631\u064a',
-    quickGuides: '\u062f\u0644\u0627\u0626\u0644 \u0627\u0644\u0645\u062d\u0627\u0635\u064a\u0644',
-    recentHistory: '\u0622\u062e\u0631 \u0627\u0644\u062a\u0634\u062e\u064a\u0635\u0627\u062a',
-    historyTab: '\u0627\u0644\u0633\u062c\u0644',
-    viewAll: '\u0639\u0631\u0636 \u0627\u0644\u0643\u0644',
-    historyEmptyTitle: '\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u0634\u062e\u064a\u0635\u0627\u062a \u0645\u062d\u0641\u0648\u0638\u0629 \u0628\u0639\u062f',
-    historyEmptySubtitle: '\u0627\u0628\u062f\u0623 \u0628\u062a\u0635\u0648\u064a\u0631 \u0646\u0628\u0627\u062a\u0643 \u0648\u0633\u064a\u0638\u0647\u0631 \u0627\u0644\u0633\u062c\u0644 \u0647\u0646\u0627.',
-    diagnoseTitle: '\u0637\u0628\u064a\u0628 \u0627\u0644\u0646\u0628\u0627\u062a \u0627\u0644\u0630\u0643\u064a',
-    diagnoseSubtitle: '\u0635\u0648\u0651\u0631 \u0627\u0644\u0648\u0631\u0642\u0629 \u0623\u0648 \u0627\u0644\u062b\u0645\u0631\u0629 \u0623\u0648 \u0627\u0644\u0633\u0627\u0642 \u0623\u0648 \u0627\u0644\u062c\u0630\u0648\u0631 \u0628\u0648\u0636\u0648\u062d.',
-    takePhoto: '\u0627\u0644\u062a\u0642\u0627\u0637 \u0635\u0648\u0631\u0629',
-    chooseGallery: '\u0627\u062e\u062a\u064a\u0627\u0631 \u0645\u0646 \u0627\u0644\u0647\u0627\u062a\u0641',
-    analyzePhoto: '\u0628\u062f\u0621 \u0627\u0644\u062a\u062d\u0644\u064a\u0644',
-    chooseAnother: '\u0627\u062e\u062a\u064a\u0627\u0631 \u0635\u0648\u0631\u0629 \u0623\u062e\u0631\u0649',
-    lastResult: '\u0622\u062e\u0631 \u0646\u062a\u064a\u062c\u0629 \u0645\u062d\u0641\u0648\u0638\u0629',
-    selectPhotoTitle: '\u0627\u062e\u062a\u0631 \u0635\u0648\u0631\u0629',
-    selectPhotoBody: '\u064a\u0631\u062c\u0649 \u0627\u062e\u062a\u064a\u0627\u0631 \u0635\u0648\u0631\u0629 \u0642\u0628\u0644 \u0627\u0644\u0628\u062f\u0621 \u0641\u064a \u0627\u0644\u062a\u062d\u0644\u064a\u0644.',
-    preparingImage: '\u062c\u0627\u0631\u064d \u062a\u062c\u0647\u064a\u0632 \u0627\u0644\u0635\u0648\u0631\u0629...',
-    sendingToAi: '\u062c\u0627\u0631\u064d \u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0635\u0648\u0631\u0629 \u0644\u0644\u062a\u062d\u0644\u064a\u0644...',
-    analysisPreparing: '\u062c\u0627\u0631\u064d \u0627\u0644\u062a\u062d\u0644\u064a\u0644...',
-    analysisTitle: '\u062c\u0627\u0631\u064d \u062a\u062d\u0644\u064a\u0644 \u0627\u0644\u0635\u0648\u0631\u0629',
-    analysisSubtitle: '\u0642\u062f \u064a\u0633\u062a\u063a\u0631\u0642 \u0630\u0644\u0643 \u0628\u0636\u0639 \u062b\u0648\u0627\u0646\u064d \u062d\u0633\u0628 \u0627\u0644\u0627\u062a\u0635\u0627\u0644.',
-    resultTitle: '\u0646\u062a\u064a\u062c\u0629 \u0627\u0644\u062a\u0634\u062e\u064a\u0635',
-    saveToHistory: '\u062d\u0641\u0638 \u0641\u064a \u0627\u0644\u0633\u062c\u0644',
-    saveSuccessTitle: '\u062a\u0645 \u0628\u0646\u062c\u0627\u062d',
-    savedMessage: '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638 \u0628\u0646\u062c\u0627\u062d.',
-    duplicateSaveTitle: '\u0645\u0648\u062c\u0648\u062f \u0645\u0633\u0628\u0642\u064b\u0627',
-    analysisAlreadySaved:
-      '\u0647\u0630\u0627 \u0627\u0644\u062a\u062d\u0644\u064a\u0644 (\u0647\u0630\u0647 \u0627\u0644\u0635\u0648\u0631\u0629) \u0645\u062d\u0641\u0648\u0638 \u0628\u0627\u0644\u0641\u0639\u0644 \u0641\u064a \u0627\u0644\u0633\u062c\u0644.',
     exportPdfReport: '\u062a\u0635\u062f\u064a\u0631 PDF',
-    printReport: '\u0637\u0628\u0627\u0639\u0629',
     reportExportFailed:
       '\u062a\u0639\u0630\u0631 \u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062a\u0642\u0631\u064a\u0631. \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629.',
     popupBlockedPdf:
@@ -40,63 +11,25 @@ export const strings = {
     retryPhoto: '\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0635\u0648\u064a\u0631',
     guidesTitle: '\u062f\u0644\u0627\u0626\u0644 \u0627\u0644\u0645\u062d\u0627\u0635\u064a\u0644',
     guidesSubtitle: '\u0645\u0639\u0627\u0631\u0641 \u0645\u062d\u0644\u064a\u0629 \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0642\u0631\u0627\u0621\u0629 \u062f\u0648\u0646 \u0625\u0646\u062a\u0631\u0646\u062a.',
-    smartAlerts: '\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0630\u0643\u064a\u0629',
-    alertsSubtitle: '\u062a\u0646\u0628\u064a\u0647\u0627\u062a \u0627\u0644\u0637\u0642\u0633 \u0648\u0627\u0644\u0623\u0645\u0631\u0627\u0636 \u062c\u0627\u0647\u0632\u0629 \u0644\u0644\u062a\u0641\u0639\u064a\u0644.',
-    weatherSectionTitle: '\u0627\u0644\u0637\u0642\u0633',
-    weatherTapForecast:
-      '\u0627\u0636\u063a\u0637 \u0644\u0639\u0631\u0636 \u0627\u0644\u062a\u0648\u0642\u0639 \u0644\u0634\u0628\u0639 \u0623\u064a\u0627\u0645',
-    weatherForecastEmpty: '\u0644\u0627 \u062a\u062a\u0648\u0641\u0631 \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0637\u0642\u0633.',
-    weatherBlockedWeb:
-      '\u0627\u0644\u0637\u0642\u0633 \u0627\u0644\u0645\u062d\u0644\u064a \u063a\u064a\u0631 \u0645\u062a\u0648\u0641\u0631 \u0639\u0644\u0649 \u0627\u0644\u0648\u064a\u0628. \u0627\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0639\u0644\u0649 \u0627\u0644\u0647\u0627\u062a\u0641.',
-    weatherBlockedNoKey:
-      '\u0627\u0644\u0637\u0642\u0633 \u063a\u064a\u0631 \u0645\u062a\u0627\u062d. \u0623\u0636\u0641 OPENWEATHERMAP_API_KEY \u0648 EXPO_PUBLIC_OPENWEATHERMAP_API_KEY (\u0646\u0641\u0633 \u0627\u0644\u0642\u064a\u0645\u0629 \u0644\u0644\u0648\u064a\u0628) \u0641\u064a .env\u060c \u062b\u0645 \u0623\u0639\u062f \u062a\u0634\u063a\u064a\u0644 Expo.',
-    weatherBlockedNoLocation:
-      '\u0644\u0639\u0631\u0636 \u0627\u0644\u0637\u0642\u0633\u060c \u0627\u0633\u0645\u062d \u0644\u0644\u062a\u0637\u0628\u064a\u0642 \u0628\u0627\u0644\u0648\u0635\u0648\u0644 \u0625\u0644\u0649 \u0645\u0648\u0642\u0639\u0643 \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u062c\u0647\u0627\u0632 (\u0623\u0648 \u0645\u0646 \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u062a\u0637\u0628\u064a\u0642).',
     weatherAlertTitle: '\u0625\u0631\u0634\u0627\u062f \u0632\u0631\u0627\u0639\u064a \u0644\u0644\u0637\u0642\u0633',
-    alertWeatherRainIrrigate:
-      '\u0633\u062a\u0628\u0646\u0649 \u0634\u064a\u0621 \u0645\u0637\u0631\u064a\u061b \u0642\u0644\u0651\u0644 \u0627\u0644\u0631\u064a.',
-    alertWeatherHeatStress:
-      '\u062e\u0637\u0631 \u0625\u062c\u0647\u0627\u062f \u062d\u0631\u0627\u0631\u064a \u0644\u0644\u0632\u0631\u0639.',
-    alertWeatherStrongWind:
-      '\u0631\u064a\u0627\u062d \u0642\u0648\u064a\u061b \u062a\u062c\u0646\u0628 \u0631\u0634\u0644 \u0645\u0628\u064a\u062f\u0627\u062a.',
-    alertWeatherFrost:
-      '\u062e\u0637\u0631 \u0635\u0642\u064a\u0639\u061b \u0633\u064a\u0641 \u0648\u0645\u062f \u0627\u0644\u062d\u0645\u0627\u064a\u0629.',
     settingsTitle: '\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a',
-    settingsWeatherBackgroundTitle:
-      '\u0645\u0631\u0627\u0642\u0628\u0629 \u0627\u0644\u0637\u0642\u0633 \u0641\u064a \u0627\u0644\u062e\u0644\u0641\u064a\u0629',
-    settingsWeatherBackgroundSubtitle:
-      '\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0645\u062d\u0644\u064a\u0629 \u0639\u0646\u062f \u062a\u063a\u064a\u0631 \u0627\u0644\u0637\u0642\u0633 (\u062d\u0648\u0627\u0644\u064a \u0643\u0644 30 \u062f\u0642\u064a\u0642\u0629).',
-    settingsWeatherBackgroundNeedPerms:
-      '\u0641\u0639\u0651\u0644 \u0625\u0630\u0646 \u0627\u0644\u0645\u0648\u0642\u0639 \u0648\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062a \u0641\u064a \u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0646\u0638\u0627\u0645.',
-    languageLabel: '\u0627\u0644\u0644\u063a\u0629',
+    settingsWeatherBackgroundTitle: 'تنبيهات الطقس لفلاحتك',
+    settingsWeatherBackgroundSubtitle: 'إشعار قبل الصقيع والحر والرياح القوية والميلديو، حتى والتطبيق مغلق.',
+    settingsWeatherBackgroundNeedPerms: 'فعّل الإشعارات لهذا التطبيق في إعدادات الهاتف.',
     low: '\u0645\u0646\u062e\u0641\u0636',
-    medium: '\u0645\u062a\u0648\u0633\u0637',
     high: '\u0645\u0631\u062a\u0641\u0639',
-    confidence: '\u0646\u0633\u0628\u0629 \u0627\u0644\u062b\u0642\u0629',
     careTips: '\u0646\u0635\u0627\u0626\u062d \u0627\u0644\u0639\u0646\u0627\u064a\u0629',
-    diseaseFactsTitle: '\u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0639\u0646 \u0627\u0644\u0645\u0631\u0636',
     diseaseDescription: '\u0627\u0644\u0648\u0635\u0641',
     diseaseSymptoms: '\u0627\u0644\u0623\u0639\u0631\u0627\u0636',
     diseaseTreatment: '\u0627\u0644\u0645\u0639\u0627\u0644\u062c\u0629',
     diseasePrevention: '\u0627\u0644\u0648\u0642\u0627\u064a\u0629',
-    diseaseLocalProducts: '\u0623\u0645\u062b\u0644\u0629 \u0645\u0648\u0627\u062f (\u0627\u0633\u062a\u0634\u0627\u0631\u0629 \u0645\u062d\u0644\u064a\u0629)',
     diseaseSeverity: '\u0627\u0644\u062e\u0637\u0648\u0631\u0629',
     severityModerate: '\u0645\u062a\u0648\u0633\u0637\u0629',
     severityNone: '\u0644\u0627 \u062a\u0648\u062c\u062f',
     crdaContactHint:
       '\u064a\u064f\u0646\u0635\u062d \u0628\u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0628\u0627\u0644\u0641\u0644\u0627\u062d \u0627\u0644\u0645\u062d\u0644\u064a \u0623\u0648 \u0627\u0644\u0625\u0631\u0634\u0627\u062f \u0644\u0644\u062a\u0623\u0643\u064a\u062f.',
-    imageQualityBad:
-      '\u0627\u0644\u0635\u0648\u0631\u0629 \u0642\u062f \u062a\u0643\u0648\u0646 \u063a\u064a\u0631 \u0648\u0627\u0636\u062d\u0629 \u0628\u0634\u0643\u0644 \u0643\u0627\u0641\u064d. \u0623\u0639\u062f \u0627\u0644\u062a\u0635\u0648\u064a\u0631 \u0628\u0625\u0636\u0627\u0621\u0629 \u0623\u0641\u0636\u0644.',
     offlineNote: '\u0645\u062a\u0627\u062d \u062f\u0648\u0646 \u0625\u0646\u062a\u0631\u0646\u062a',
-    alertError: '\u062a\u0639\u0630\u0631 \u0627\u0644\u062a\u062d\u0644\u064a\u0644',
-    alertErrorBody: '\u062a\u062d\u0642\u0642 \u0645\u0646 \u0627\u0644\u0627\u062a\u0635\u0627\u0644 \u0623\u0648 \u062c\u0631\u0651\u0628 \u0644\u0627\u062d\u0642\u064b\u0627.',
     rateLimit: '\u0639\u062f\u062f \u0627\u0644\u0637\u0644\u0628\u0627\u062a \u0643\u0628\u064a\u0631 \u062c\u062f\u064b\u0627. \u062c\u0631\u0651\u0628 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649 \u0628\u0639\u062f \u0628\u0636\u0639 \u062b\u0648\u0627\u0646\u064d.',
-    analysisErrorNetwork:
-      '\u0644\u0627 \u0627\u0633\u062a\u062c\u0627\u0628\u0629 \u0645\u0646 \u0627\u0644\u062e\u0627\u062f\u0645 (\u063a\u0627\u0644\u0628\u064b\u0627: \u0625\u0646\u062a\u0631\u0646\u062a \u0636\u0639\u064a\u0641\u060c \u0634\u0628\u0643\u0629 \u062a\u0645\u0646\u0639 \u0627\u0644\u0627\u062a\u0635\u0627\u0644\u060c \u0623\u0648 \u0627\u0644\u062e\u0627\u062f\u0645 \u0627\u0644\u0645\u062c\u0627\u0646\u064a \u0641\u064a \u0648\u0636\u0639 \u0627\u0644\u0633\u0643\u0648\u0646 \u2014 \u0627\u0646\u062a\u0638\u0631 \u062f\u0642\u064a\u0642\u0629 \u062b\u0645 \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629).',
-    analysisErrorTimeout:
-      '\u0627\u0646\u062a\u0647\u0649 \u0648\u0642\u062a \u0627\u0644\u0627\u0646\u062a\u0638\u0627\u0631 (\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u062e\u0627\u062f\u0645 \u0642\u062f \u064a\u0643\u0648\u0646 \u0628\u0637\u064a\u0626\u064b\u0627 \u0639\u0644\u0649 \u0627\u0644\u062e\u0637\u0629 \u0627\u0644\u0645\u062c\u0627\u0646\u064a\u0629). \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0628\u0639\u062f \u062f\u0642\u064a\u0642\u0629.',
-    analysisErrorHttp:
-      '\u0623\u0639\u0627\u062f \u0627\u0644\u062e\u0627\u062f\u0645 \u062e\u0637\u0623\u064b \u0645\u0624\u0642\u062a\u064b\u0627. \u0623\u0639\u062f \u0627\u0644\u0645\u062d\u0627\u0648\u0644\u0629 \u0628\u0639\u062f \u0642\u0644\u064a\u0644.',
     profileSettingsTitle: '\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0627\u0644\u0645\u0644\u0641 \u0627\u0644\u0634\u062e\u0635\u064a',
     saveProfile: '\u062d\u0641\u0638',
     profileUpdatedSuccess: '\u062a\u0645 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0645\u0644\u0641 \u0628\u0646\u062c\u0627\u062d',
@@ -104,19 +37,10 @@ export const strings = {
       '\u0645\u0646 2 \u0625\u0644\u0649 50 \u062d\u0631\u0641\u0627\u064b\u060c \u062d\u0631\u0648\u0641 \u0648\u0623\u0631\u0642\u0627\u0645 \u0648\u0634\u0631\u0637\u0629 \u0633\u0641\u0644\u064a\u0629 \u0641\u0642\u0637.',
     profileDefaultName: '\u0645\u0633\u062a\u062e\u062f\u0645',
     profilePictureChange: '\u062a\u063a\u064a\u064a\u0631 \u0635\u0648\u0631\u0629 \u0627\u0644\u0645\u0644\u0641',
-    deleteAnalysisTitle: '\u062d\u0630\u0641 \u0627\u0644\u062a\u062d\u0644\u064a\u0644\u061f',
-    deleteAnalysisMessage: '\u0644\u0627 \u064a\u0645\u0643\u0646 \u0627\u0644\u062a\u0631\u0627\u062c\u0639 \u0639\u0646 \u0647\u0630\u0627 \u0627\u0644\u0625\u062c\u0631\u0627\u0621.',
     cancel: '\u0625\u0644\u063a\u0627\u0621',
-    confirmDelete: '\u062d\u0630\u0641',
-    clearAllHistory: '\u0645\u0633\u062d \u0627\u0644\u0643\u0644',
-    clearAllTitle: '\u0645\u0633\u062d \u0643\u0644 \u0627\u0644\u0633\u062c\u0644\u061f',
-    clearAllMessage: '\u0633\u064a\u064f\u0632\u0627\u0644 \u062c\u0645\u064a\u0639 \u0627\u0644\u062a\u0634\u062e\u064a\u0635\u0627\u062a \u0627\u0644\u0645\u062d\u0641\u0648\u0638\u0629 \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632.',
     logout: '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c',
-    noDiagnosisYet: '\u0644\u0627 \u064a\u0648\u062c\u062f \u062a\u0634\u062e\u064a\u0635 \u0628\u0639\u062f',
     guideNotFound: '\u0627\u0644\u062f\u0644\u064a\u0644 \u063a\u064a\u0631 \u0645\u0648\u062c\u0648\u062f',
     goBack: '\u0631\u062c\u0648\u0639',
-    heroTitle: '\u062a\u0634\u062e\u064a\u0635 \u0633\u0631\u064a\u0639 \u0648\u0645\u0648\u062b\u0648\u0642',
-    heroSubtitle: '\u0635\u0648\u0651\u0631 \u0627\u0644\u0646\u0628\u0627\u062a \u0648\u0627\u062d\u0635\u0644 \u0639\u0644\u0649 \u062a\u0648\u0635\u064a\u0627\u062a \u0645\u0648\u062c\u0647\u0629 \u0644\u0644\u0641\u0644\u0627\u062d\u0629 \u0627\u0644\u062a\u0648\u0646\u0633\u064a\u0629.',
     loginTitle: '\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644',
     loginSubtitle: '\u0627\u062f\u062e\u0644 \u0625\u0644\u0649 \u062d\u0633\u0627\u0628\u0643.',
     emailLabel: '\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a',
@@ -165,38 +89,7 @@ export const strings = {
   },
   fr: {
     appName: 'AgriSmart',
-    tagline: 'Diagnostic intelligent et guide local pour agriculteurs tunisiens.',
-    quickActions: 'Acc\u00e8s rapide',
-    quickDiagnose: 'Diagnostic instantan\u00e9',
-    quickGuides: 'Guides cultures',
-    recentHistory: 'Derniers diagnostics',
-    historyTab: 'Historique',
-    viewAll: 'Voir tout',
-    historyEmptyTitle: 'Aucun diagnostic enregistr\u00e9',
-    historyEmptySubtitle: 'Commencez par analyser une plante.',
-    diagnoseTitle: 'Docteur des cultures',
-    diagnoseSubtitle: 'Photographiez clairement feuilles, fruits, tiges ou racines.',
-    takePhoto: 'Prendre une photo',
-    chooseGallery: 'Choisir depuis la galerie',
-    analyzePhoto: "Lancer l'analyse",
-    chooseAnother: 'Choisir une autre photo',
-    lastResult: 'Dernier r\u00e9sultat enregistr\u00e9',
-    selectPhotoTitle: 'S\u00e9lectionnez une photo',
-    selectPhotoBody: "Veuillez choisir une photo avant de lancer l'analyse.",
-    preparingImage: "Pr\u00e9paration de l'image...",
-    sendingToAi: "Envoi de l'image pour analyse...",
-    analysisPreparing: 'Analyse en cours...',
-    analysisTitle: 'Analyse en cours',
-    analysisSubtitle: 'Cela peut prendre quelques secondes selon la connexion.',
-    resultTitle: 'R\u00e9sultat du diagnostic',
-    saveToHistory: 'Enregistrer',
-    saveSuccessTitle: 'Enregistr\u00e9',
-    savedMessage: 'Enregistr\u00e9 avec succ\u00e8s.',
-    duplicateSaveTitle: 'D\u00e9j\u00e0 enregistr\u00e9',
-    analysisAlreadySaved:
-      'Cette photo est d\u00e9j\u00e0 enregistr\u00e9e dans l\u2019historique.',
     exportPdfReport: 'Exporter PDF',
-    printReport: 'Imprimer',
     reportExportFailed:
       'Impossible de g\u00e9n\u00e9rer le rapport. Veuillez r\u00e9essayer.',
     popupBlockedPdf:
@@ -204,77 +97,35 @@ export const strings = {
     retryPhoto: 'Reprendre une photo',
     guidesTitle: 'Guides cultures',
     guidesSubtitle: 'Connaissances locales disponibles hors ligne.',
-    smartAlerts: 'Alertes intelligentes',
-    alertsSubtitle: 'Alertes m\u00e9t\u00e9o et maladies pr\u00eates \u00e0 activer.',
-    weatherSectionTitle: 'M\u00e9t\u00e9o locale',
-    weatherTapForecast: 'Touchez pour les 3 prochains jours',
-    weatherForecastEmpty: 'Pas de donn\u00e9es m\u00e9t\u00e9o disponibles.',
-    weatherBlockedWeb:
-      'La m\u00e9t\u00e9o locale ne fonctionne pas sur le navigateur Web. Utilisez l\u2019application sur mobile.',
-    weatherBlockedNoKey:
-      'M\u00e9t\u00e9o indisponible. Dans .env \u00e0 la racine, ajoutez OPENWEATHERMAP_API_KEY et EXPO_PUBLIC_OPENWEATHERMAP_API_KEY (m\u00eame cl\u00e9 pour le Web avec Metro), puis red\u00e9marrez Expo.',
-    weatherBlockedNoLocation:
-      'Pour afficher la m\u00e9t\u00e9o locale, autorisez l\u2019acc\u00e8s \u00e0 la position dans les r\u00e9glages du t\u00e9l\u00e9phone ou de l\u2019application.',
     weatherAlertTitle: 'Conseil agricole m\u00e9t\u00e9o',
-    alertWeatherRainIrrigate: "Pluie pr\u00e9vue — r\u00e9duisez l\u2019irrigation.",
-    alertWeatherHeatStress: 'Risque de stress thermique pour vos cultures.',
-    alertWeatherStrongWind: 'Vent fort — \u00e9vitez les traitements phytosanitaires.',
-    alertWeatherFrost: 'Risque de gel — prot\u00e9gez vos cultures sensibles.',
     settingsTitle: 'Param\u00e8tres',
-    settingsWeatherBackgroundTitle: 'Surveillance m\u00e9t\u00e9o en arri\u00e8re-plan',
-    settingsWeatherBackgroundSubtitle:
-      'Notifications locales lorsque la m\u00e9t\u00e9o change (environ toutes les 30 minutes).',
-    settingsWeatherBackgroundNeedPerms:
-      'Activez la localisation et les notifications dans les r\u00e9glages du syst\u00e8me.',
-    languageLabel: 'Langue',
+    settingsWeatherBackgroundTitle: 'Alertes météo pour votre ferme',
+    settingsWeatherBackgroundSubtitle: 'Une notification avant gel, chaleur, vent fort ou mildiou, même application fermée.',
+    settingsWeatherBackgroundNeedPerms: 'Autorisez les notifications pour cette application dans les réglages du téléphone.',
     low: 'Faible',
-    medium: 'Moyen',
     high: '\u00c9lev\u00e9',
-    confidence: 'Confiance',
     careTips: 'Conseils de soin',
-    diseaseFactsTitle: 'Fiche maladie',
     diseaseDescription: 'Description',
     diseaseSymptoms: 'Sympt\u00f4mes',
     diseaseTreatment: 'Traitement',
     diseasePrevention: 'Pr\u00e9vention',
-    diseaseLocalProducts: 'Exemples de produits (selon homologation locale)',
     diseaseSeverity: 'Gravit\u00e9',
     severityModerate: 'Mod\u00e9r\u00e9e',
     severityNone: 'Aucune',
     crdaContactHint:
       'En cas de doute, contactez un conseiller agricole local ou le CRDA pour confirmer le diagnostic et le traitement.',
-    imageQualityBad:
-      "La photo n'est pas assez nette. Reprenez une image bien \u00e9clair\u00e9e et nette.",
     offlineNote: 'Disponible hors ligne',
-    alertError: 'Analyse impossible',
-    alertErrorBody: 'V\u00e9rifiez la connexion ou r\u00e9essayez.',
     rateLimit: 'Trop de requ\u00eates. R\u00e9essayez dans quelques secondes.',
-    analysisErrorNetwork:
-      "Pas de r\u00e9ponse du serveur (souvent : connexion instable, Wi\u2011Fi qui bloque les sites, ou serveur gratuit en veille \u2014 attendez ~1 minute puis r\u00e9essayez). L'application a d\u00e9j\u00e0 r\u00e9essay\u00e9 automatiquement.",
-    analysisErrorTimeout:
-      'Le serveur met trop longtemps \u00e0 r\u00e9pondre (d\u00e9marrage lent du service gratuit). R\u00e9essayez dans une minute.',
-    analysisErrorHttp:
-      'Le serveur a renvoy\u00e9 une erreur temporaire. R\u00e9essayez dans quelques instants.',
     profileSettingsTitle: 'Param\u00e8tres du profil',
     saveProfile: 'Sauvegarder',
     profileUpdatedSuccess: 'Profil mis \u00e0 jour avec succ\u00e8s',
     usernameInvalidProfile: "2 \u00e0 50 caract\u00e8res ; lettres, chiffres et _ uniquement.",
     profileDefaultName: 'Utilisateur',
     profilePictureChange: 'Changer la photo de profil',
-    deleteAnalysisTitle: "Supprimer l'analyse ?",
-    deleteAnalysisMessage: 'Cette action est irr\u00e9versible.',
     cancel: 'Annuler',
-    confirmDelete: 'Supprimer',
-    clearAllHistory: 'Tout supprimer',
-    clearAllTitle: 'Supprimer tout l\u2019historique ?',
-    clearAllMessage:
-      'Tous les diagnostics enregistr\u00e9s sur cet appareil seront supprim\u00e9s.',
     logout: 'Se d\u00e9connecter',
-    noDiagnosisYet: 'Aucun diagnostic',
     guideNotFound: 'Guide introuvable',
     goBack: 'Retour',
-    heroTitle: 'Diagnostic rapide et fiable',
-    heroSubtitle: "Prenez une photo et recevez des conseils adapt\u00e9s \u00e0 l'agriculture tunisienne.",
     loginTitle: 'Connexion',
     loginSubtitle: 'Acc\u00e9dez \u00e0 votre compte.',
     emailLabel: 'Email',
@@ -321,25 +172,21 @@ export const strings = {
   },
 };
 
-/** Bilingual copy for leaf validation (see t(lang, 'predictInvalidLeaf')). */
-export const predictInvalidLeaf = {
-  fr: 'Veuillez photographier une feuille de plante valide.',
-  ar: 'يرجى التقاط صورة لورقة نبات صالحة.',
-};
-
-export const predictLowConfidence = {
-  fr: 'Image peu claire ou feuille non reconnue. Veuillez reprendre la photo.',
-  ar: 'الصورة غير واضحة أو لم يتم التعرف على الورقة. يرجى إعادة التصوير.',
-};
-
 export function t(language, key) {
-  if (key === 'predictInvalidLeaf') {
-    const lang = language === 'ar' ? 'ar' : 'fr';
-    return predictInvalidLeaf[lang] || predictInvalidLeaf.fr;
-  }
-  if (key === 'predictLowConfidence') {
-    const lang = language === 'ar' ? 'ar' : 'fr';
-    return predictLowConfidence[lang] || predictLowConfidence.fr;
-  }
-  return strings[language]?.[key] || strings.fr[key] || key;
+  return (
+    strings[language]?.[key] ||
+    agriStrings[language]?.[key] ||
+    strings.fr[key] ||
+    agriStrings.fr[key] ||
+    key
+  );
 }
+
+/** t() with {placeholder} interpolation: tf('ar', 'onb.step', { n: 1, total: 4 }). */
+export function tf(language, key, params = {}) {
+  return t(language, key).replace(/\{(\w+)\}/g, (m, name) =>
+    params[name] !== undefined && params[name] !== null ? String(params[name]) : m
+  );
+}
+
+export const isRTL = (language) => language === 'ar';

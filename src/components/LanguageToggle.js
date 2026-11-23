@@ -1,21 +1,23 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors } from '../theme/colors';
+import { layout } from '../theme/layout';
 import { radius, spacing } from '../theme/spacing';
+import { typeStyle } from '../theme/type';
 
 export function LanguageToggle({ language, onChange }) {
   return (
-    <View style={styles.container}>
+    <View style={styles.container} accessibilityRole="radiogroup">
       {['ar', 'fr'].map((code) => {
         const isActive = code === language;
         return (
           <Pressable
             key={code}
             onPress={() => onChange(code)}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: isActive }}
             style={[styles.option, isActive && styles.active]}
           >
-            <Text style={[styles.label, isActive && styles.activeLabel]}>
-              {code === 'ar' ? 'العربية' : 'Français'}
-            </Text>
+            <Text style={[typeStyle('button', code), styles.label, isActive && styles.activeLabel]}>{code === 'ar' ? 'العربية' : 'Français'}</Text>
           </Pressable>
         );
       })}
@@ -26,30 +28,20 @@ export function LanguageToggle({ language, onChange }) {
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#F3F4F6',
-    borderRadius: radius.md,
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.sm,
     padding: 4,
   },
   option: {
     flex: 1,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.sm,
+    minHeight: layout.touchTarget - 8,
+    justifyContent: 'center',
+    borderRadius: radius.sm - 4,
     alignItems: 'center',
+    paddingHorizontal: spacing.sm,
   },
-  active: {
-    backgroundColor: colors.surface,
-    shadowColor: colors.shadow,
-    shadowOpacity: 1,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 2,
-  },
-  label: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.textMuted,
-  },
-  activeLabel: {
-    color: colors.text,
-  },
+  active: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  // Each name in its own script's font (Plex Sans Arabic covers both).
+  label: { color: colors.textMuted },
+  activeLabel: { color: colors.text },
 });

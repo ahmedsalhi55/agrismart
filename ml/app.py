@@ -11,7 +11,7 @@ Usage:
   python app.py
 
 Endpoints:
-  POST /predict  - Upload an image, get disease prediction
+  POST /predict  - Upload an image (+ optional "crop" field, app crop id), get prediction
   GET  /health   - Health check
   GET  /classes  - List all supported plant diseases
 """
@@ -24,10 +24,24 @@ print(f" Running app.py from: {os.path.abspath(__file__)}")
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "scripts"))
 try:
     from leaf_validation import passes_leaf_precheck
+    LEAF_VALIDATION_AVAILABLE = True
     print("leaf_validation loaded OK")
 except Exception as e:
     print(f"leaf_validation IMPORT FAILED: {e}", flush=True)
-    passes_leaf_precheck = lambda x: True  # fail open — app runs but validation is skipped
+    # Fail open so a broken OpenCV install doesn't take inference down — but say so:
+    # every /predict response and /health carry `leaf_validation`, so the app can warn
+    # the farmer that the photo was not checked.
+    LEAF_VALIDATION_AVAILABLE = False
+    passes_leaf_precheck = lambda x: True
+
+LEAF_VALIDATION_STATUS = "passed" if LEAF_VALIDATION_AVAILABLE else "skipped"
+
+from crop_map import CROP_PREFIX  # noqa: E402  (no NumPy: the service starts without the model)
+
+# Serving thresholds, chosen on PlantVillage + PlantDoc + non-leaf photos (EVALUATION.md)
+MIN_CONFIDENCE = 0.70   # no crop given (older app versions): top-1 over all classes
+MIN_CROP_MASS = 0.50    # crop given: share of belief on that crop
+MIN_WITHIN_CROP = 0.60  # crop given: top class within the crop
 
 import logging
 from flask import Flask, request, jsonify
@@ -74,12 +88,15 @@ def health():
             return jsonify({
                 "status": "ok",
                 "model_loaded": False,
+                "leaf_validation": LEAF_VALIDATION_AVAILABLE,
                 "message": "No trained model found",
             })
         return jsonify({
             "status": "ok",
             "model_loaded": True,
+            "leaf_validation": LEAF_VALIDATION_AVAILABLE,
             "num_classes": len(p.class_names),
+            "inference": {"views_averaged": 4, "crop_aware": True, "field_validated": False},
         })
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 503
@@ -123,25 +140,48 @@ def predict():
         image_bytes = file.read()
         # 2. Leaf pre-check — ml/scripts/leaf_validation.py
         if not passes_leaf_precheck(image_bytes):
-            return jsonify({"valid": False, "message": "Veuillez photographier une feuille de plante valide."}), 400
-        # 3. Only reaches here if leaf check passes
-        result = p.predict(image_bytes, top_k=5)
+            # `reason` lets the app show its own localized text; `message` stays for older clients.
+            return jsonify({"valid": False, "reason": "not_leaf", "message": "Veuillez photographier une feuille de plante valide."}), 400
+        # 3. Only reaches here if leaf check passes. The farmer's crop (optional form
+        #    field, app crop id) lets the model rank within that crop — see
+        #    ml/EVALUATION.md for the measurements behind these thresholds.
+        crop = (request.form.get("crop") or "").strip().lower() or None
+        if crop not in CROP_PREFIX:
+            crop = None
+        result = p.predict(image_bytes, top_k=5, crop=crop)
+        confidence = float(result["prediction"]["confidence"])
 
-        # Confidence threshold — reject low-confidence predictions
-        top_confidence = float(
-            (result.get("prediction") or {}).get("confidence", 0)
-            if isinstance(result, dict)
-            else 0
-        )
-        if top_confidence < 0.70:
+        if crop:
+            # Little of the model's belief on this crop: the photo isn't a leaf of it
+            # (or isn't a leaf at all) — cuts non-leaf photos served from 94% to 8%.
+            if result["crop_confidence"] < MIN_CROP_MASS:
+                return jsonify({
+                    "valid": False,
+                    "reason": "not_this_crop",
+                    "message": "Cette photo ne ressemble pas à une feuille de cette culture.",
+                }), 400
+            min_conf = MIN_WITHIN_CROP
+        else:
+            min_conf = MIN_CONFIDENCE
+        if confidence < min_conf:
             return jsonify({
                 "valid": False,
+                "reason": "low_confidence",
                 "message": "Image peu claire ou feuille non reconnue. Veuillez reprendre la photo.",
             }), 400
 
         return jsonify({
             "success": True,
             "result": result,
+            "checks": {
+                "leaf_validation": LEAF_VALIDATION_STATUS,
+                "min_confidence": min_conf,
+                "crop_aware": bool(crop),
+                "min_crop_mass": MIN_CROP_MASS if crop else None,
+                # Field validation (PlantDoc): ~54% of served diagnoses correct, at any
+                # confidence. The app presents results as "possible" only.
+                "field_validated": False,
+            },
         })
     except Exception as e:
         return jsonify({"error": f"Prediction failed: {str(e)}"}), 500

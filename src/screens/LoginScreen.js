@@ -1,17 +1,24 @@
 import { useState } from 'react';
-import { SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { SectionHeader } from '../components/SectionHeader';
+import { StackBackButton } from '../components/StackBackButton';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
+
+const AUTH_ROUTES = ['Login', 'Register', 'ForgotPassword', 'ResetPassword'];
 import { useApp } from '../context/AppContext';
 import { t } from '../i18n/strings';
 import { loginUser } from '../services/api';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
+import { inputFont, typeStyle } from '../theme/type';
 
 export function LoginScreen({ navigation }) {
   const { language, login } = useApp();
+  const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -27,6 +34,13 @@ export function LoginScreen({ navigation }) {
         return;
       }
       await login(data.token, { usernameHint: data.user?.username });
+      // Login is opened on demand (e.g. from Diagnose), possibly via Register or
+      // ForgotPassword. Pop every auth screen so the farmer lands where they started.
+      const routes = navigation.getState()?.routes || [];
+      let authOnTop = 0;
+      for (let i = routes.length - 1; i >= 0 && AUTH_ROUTES.includes(routes[i].name); i -= 1) authOnTop += 1;
+      if (authOnTop > 0 && authOnTop < routes.length) navigation.pop(authOnTop);
+      else navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
     } catch (err) {
       const data = err?.response?.data;
       if (data?.error === 'VALIDATION_ERROR' && data?.details?.length) {
@@ -46,39 +60,40 @@ export function LoginScreen({ navigation }) {
 
   return (
     <ScreenBackground>
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView contentContainerStyle={styles.content}>
+      <SafeAreaView edges={navigation.canGoBack() ? ['bottom'] : ['top', 'bottom']} style={styles.safeArea}>
+        <ScrollView contentContainerStyle={[styles.content, navigation.canGoBack() ? { paddingTop: stackBackContentPaddingTop(insets.top) } : null]}>
         <SectionHeader title={t(language, 'loginTitle')} subtitle={t(language, 'loginSubtitle')} />
         <View style={styles.card}>
-          <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
+          <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'emailLabel')}</Text>
           <TextInput
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
             keyboardType="email-address"
-            style={styles.input}
+            style={[styles.input, inputFont(language)]}
             placeholder="ex: farmer@mail.com"
             placeholderTextColor={colors.textMuted}
           />
-          <Text style={styles.label}>{t(language, 'passwordLabel')}</Text>
+          <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'passwordLabel')}</Text>
           <TextInput
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            style={styles.input}
+            style={[styles.input, inputFont(language)]}
             placeholder={'\u2022'.repeat(8)}
             placeholderTextColor={colors.textMuted}
           />
-          {error ? <Text style={styles.error}>{error}</Text> : null}
+          {error ? <Text style={[typeStyle('small', language), styles.error]}>{error}</Text> : null}
           <PrimaryButton title={t(language, 'loginButton')} onPress={handleLogin} disabled={loading} />
           <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
-            <Text style={styles.forgotLink}>{t(language, 'forgotPasswordLink')}</Text>
+            <Text style={[typeStyle('small', language), styles.forgotLink]}>{t(language, 'forgotPasswordLink')}</Text>
           </TouchableOpacity>
         </View>
         <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-          <Text style={styles.link}>{t(language, 'createAccountLink')}</Text>
+          <Text style={[typeStyle('smallStrong', language), styles.link]}>{t(language, 'createAccountLink')}</Text>
         </TouchableOpacity>
         </ScrollView>
+        {navigation.canGoBack() ? <StackBackButton /> : null}
       </SafeAreaView>
     </ScreenBackground>
   );
@@ -106,8 +121,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
     color: colors.text,
   },
   input: {
@@ -115,22 +128,18 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: spacing.sm,
-    fontSize: 14,
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
   },
   link: {
     color: colors.primary,
-    fontWeight: '700',
   },
   forgotLink: {
     color: colors.textMuted,
-    fontSize: 13,
     textAlign: 'right',
     marginTop: spacing.xs,
   },
   error: {
     color: colors.danger,
-    fontSize: 12,
   },
 });

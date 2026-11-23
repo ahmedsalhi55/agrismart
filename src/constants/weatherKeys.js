@@ -1,9 +1,8 @@
-/** Persisted snapshot for farmer alert diffing — value stored as JSON string. */
-export const WEATHER_LAST_STATE_KEY = 'weather_last_state';
+/** What background weather alerts were already sent: { key: { severity, until } }. */
+export const WEATHER_ALERT_LEDGER_KEY = 'agrismart_weather_alert_ledger_v1';
 
-export const WEATHER_COORDS_CACHE_KEY = 'agrismart_weather_coords_v1';
-
-export const WEATHER_UI_CACHE_KEY = 'agrismart_weather_ui_cache_v1';
+/** Keys of the old OpenWeatherMap poll, removed from the phone on the next run. */
+export const LEGACY_WEATHER_KEYS = ['weather_last_state', 'agrismart_weather_coords_v1', 'agrismart_weather_ui_cache_v1'];
 
 export const WEATHER_BACKGROUND_FETCH_TASK = 'AGRISMART_WEATHER_BG_FETCH';
 

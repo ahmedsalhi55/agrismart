@@ -23,6 +23,14 @@ function isRetriableTransportError(err) {
 /** Axios keeps the full response when validateStatus allows non-2xx (required for HTTP 400 leaf validation). */
 const ML_AXIOS_COMMON = { validateStatus: () => true, timeout: 120000 };
 
+/**
+ * Retry what may pass on a second try: a sleeping free server (502–504, slow first
+ * answer) gets 4 tries 8 s apart. No answer at all usually means no signal: one quick
+ * retry, then give up so the photo goes to the queue instead of the farmer waiting.
+ */
+const NO_SIGNAL_ATTEMPTS = 2;
+const NO_SIGNAL_DELAY_MS = 3000;
+
 async function postMlWithRetries(postOnce) {
   const maxAttempts = 4;
   const delayBetweenMs = 8000;
@@ -41,7 +49,13 @@ async function postMlWithRetries(postOnce) {
 
       const mlResult = response.data?.result;
       if (response.status === 200 && mlResult) {
-        return buildDiagnosisFromMl(mlResult);
+        // `checks` tells the UI whether the leaf pre-check actually ran (ml/app.py).
+        return {
+          ...buildDiagnosisFromMl(mlResult),
+          checks: response.data?.checks ?? null,
+          // { id, token } when the farmer agreed to share the photo (services/trainingPhotos.js)
+          training: response.data?.training ?? null,
+        };
       }
 
       const fail = new Error('ML prediction failed');
@@ -57,8 +71,10 @@ async function postMlWithRetries(postOnce) {
         throw err;
       }
       lastError = err;
+      const noAnswer = !err?.response;
+      if (noAnswer && attempt >= NO_SIGNAL_ATTEMPTS) throw err;
       if (attempt < maxAttempts && isRetriableTransportError(err)) {
-        await sleep(delayBetweenMs);
+        await sleep(noAnswer ? NO_SIGNAL_DELAY_MS : delayBetweenMs);
         continue;
       }
       throw err;
@@ -68,7 +84,11 @@ async function postMlWithRetries(postOnce) {
   throw lastError;
 }
 
-export async function analyzeImage({ uri, base64, authToken }) {
+/**
+ * @param crop  the farmer's crop (app crop id). The model then ranks only that crop's
+ *   diseases and can say "this doesn't look like a <crop> leaf" (ml/EVALUATION.md).
+ */
+export async function analyzeImage({ uri, base64, authToken, crop, share = false }) {
   if (Platform.OS !== 'web' && /localhost|127\.0\.0\.1/i.test(API_BASE_URL)) {
     throw new Error('API_BASE_URL points to localhost; use app.json extra.apiBaseUrl for device builds.');
   }
@@ -81,7 +101,7 @@ export async function analyzeImage({ uri, base64, authToken }) {
   if (Platform.OS !== 'web' && typeof base64 === 'string' && base64.length > 0) {
     const url = `${API_BASE_URL}/api/ai/predict/ml-json`;
     return postMlWithRetries(() =>
-      axios.post(url, { imageBase64: base64 }, { ...ML_AXIOS_COMMON, headers })
+      axios.post(url, { imageBase64: base64, ...(crop ? { crop } : {}), ...(share ? { share: true } : {}) }, { ...ML_AXIOS_COMMON, headers })
     );
   }
 
@@ -95,6 +115,8 @@ export async function analyzeImage({ uri, base64, authToken }) {
     }
     const blob = new Blob([byteArray], { type: 'image/jpeg' });
     formData.append('image', blob, 'plant.jpg');
+    if (crop) formData.append('crop', crop);
+    if (share) formData.append('share', '1');
     headers['Content-Type'] = 'multipart/form-data';
   } else {
     formData.append('image', {
@@ -102,6 +124,8 @@ export async function analyzeImage({ uri, base64, authToken }) {
       type: 'image/jpeg',
       name: 'plant.jpg',
     });
+    if (crop) formData.append('crop', crop);
+    if (share) formData.append('share', '1');
   }
 
   const url = `${API_BASE_URL}/api/ai/predict/ml`;
@@ -126,6 +150,11 @@ function buildDiagnosisFromMl(mlResult) {
     },
     ml_prediction: pred,
     ml_top_predictions: mlResult.top_predictions,
-    source: 'ml',
+    // crop-aware servers: share of the model's belief on the farmer's crop, and the
+    // unrestricted top class — kept for later accuracy review (synced with feedback)
+    ml_crop_confidence: mlResult.crop_confidence ?? null,
+    ml_model_top: mlResult.model_top ?? null,
+    // 'plantnet' when the backend's Pl@ntNet answer was used (backend/src/services/plantnet.js)
+    source: mlResult.source || 'ml',
   };
 }

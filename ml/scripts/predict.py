@@ -11,11 +11,13 @@ instead of full TensorFlow (~500 MB) so this fits on free-tier hosts.
 import os
 import json
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 from ai_edge_litert.interpreter import Interpreter
 
 MODELS_DIR = os.path.join(os.path.dirname(__file__), "..", "models")
 IMG_SIZE = 224
+
+from crop_map import CROP_PREFIX  # noqa: F401  (re-exported for callers)
 
 
 class PlantDiseasePredictor:
@@ -49,8 +51,9 @@ class PlantDiseasePredictor:
 
         print(f"Loaded {len(self.class_names)} class labels")
 
-    def preprocess_image(self, image_input):
-        """Accept a file path, PIL Image, or raw bytes."""
+    @staticmethod
+    def _open(image_input):
+        """Accept a file path, PIL Image, or raw bytes; honour EXIF orientation."""
         if isinstance(image_input, str):
             img = Image.open(image_input)
         elif isinstance(image_input, bytes):
@@ -60,54 +63,73 @@ class PlantDiseasePredictor:
             img = image_input
         else:
             raise ValueError("Input must be a file path, bytes, or PIL Image")
+        # Phone photos are often stored sideways with an orientation tag; the model
+        # must see the leaf the way the farmer framed it.
+        return ImageOps.exif_transpose(img).convert("RGB")
 
-        img = img.convert("RGB")
-        img = img.resize((IMG_SIZE, IMG_SIZE))
-        img_array = np.array(img, dtype=np.float32)
-        img_array = np.expand_dims(img_array, axis=0)
-        return img_array
+    @staticmethod
+    def _tensor(img):
+        # Raw 0-255 floats: the model's first ops scale by 1/127.5 and subtract 1
+        # (MobileNetV2 preprocessing is built in).
+        return np.expand_dims(np.asarray(img.resize((IMG_SIZE, IMG_SIZE)), dtype=np.float32), 0)
 
-    def predict(self, image_input, top_k=3):
-        img_array = self.preprocess_image(image_input)
+    def preprocess_image(self, image_input):
+        return self._tensor(self._open(image_input))
 
-        self.interpreter.set_tensor(self.input_details[0]["index"], img_array)
+    def _probs(self, img):
+        self.interpreter.set_tensor(self.input_details[0]["index"], self._tensor(img))
         self.interpreter.invoke()
-        predictions = self.interpreter.get_tensor(self.output_details[0]["index"])[0]
+        return self.interpreter.get_tensor(self.output_details[0]["index"])[0].astype(np.float64)
 
-        top_indices = np.argsort(predictions)[::-1][:top_k]
+    def _views(self, img):
+        """Whole photo and centred square, each also mirrored (test-time averaging)."""
+        w, h = img.size
+        s = min(w, h)
+        centre = img.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s))
+        return [img, ImageOps.mirror(img), centre, ImageOps.mirror(centre)]
 
-        results = []
-        for idx in top_indices:
-            class_name = self.class_names[idx]
-            confidence = float(predictions[idx])
+    def _describe(self, class_name, confidence):
+        info = {"class_name": class_name, "confidence": float(confidence)}
+        if self.label_map and class_name in self.label_map:
+            mapping = self.label_map[class_name]
+            info["plant"] = mapping["plant"]
+            info["disease"] = mapping["disease"]
+            info["is_healthy"] = mapping["is_healthy"]
+        else:
+            parts = class_name.split("___", 1) if "___" in class_name else [class_name]
+            info["plant"] = parts[0].strip().replace("_", " ")
+            info["disease"] = parts[1].strip().replace("_", " ") if len(parts) > 1 else "Unknown"
+            info["is_healthy"] = "healthy" in info["disease"].lower()
+        return info
 
-            info = {"class_name": class_name, "confidence": confidence}
+    def predict(self, image_input, top_k=3, crop=None):
+        """
+        Averages the model over four views of the photo, then — when the farmer said
+        which crop it is — ranks only that crop's classes. Measured on PlantDoc field
+        photos (ml/EVALUATION.md): top-1 31% -> 51%.
 
-            if self.label_map and class_name in self.label_map:
-                mapping = self.label_map[class_name]
-                info["plant"] = mapping["plant"]
-                info["disease"] = mapping["disease"]
-                info["is_healthy"] = mapping["is_healthy"]
-            else:
-                if "___" in class_name:
-                    parts = class_name.split("___", 1)
-                elif "-" in class_name:
-                    parts = class_name.split("-", 1)
-                elif "_" in class_name:
-                    parts = class_name.split("_", 1)
-                else:
-                    parts = [class_name]
-                info["plant"] = parts[0].strip().replace("_", " ").replace("-", " ")
-                info["disease"] = (
-                    parts[1].strip().replace("_", " ").replace("-", " ")
-                    if len(parts) > 1
-                    else "Unknown"
-                )
-                info["is_healthy"] = "healthy" in info["disease"].lower()
+        With a crop, `confidence` is the share *within that crop*, and
+        `crop_confidence` is how much of the model's belief falls on that crop at all:
+        low means "this does not look like a <crop> leaf".
+        """
+        img = self._open(image_input)
+        probs = np.mean([self._probs(v) for v in self._views(img)], axis=0)
+        prefix = CROP_PREFIX.get(crop) if crop else None
+        idx = [i for i, c in enumerate(self.class_names) if prefix and c.split("___")[0] == prefix]
 
-            results.append(info)
+        if idx:
+            mass = float(probs[idx].sum())
+            within = probs[idx] / mass if mass > 0 else probs[idx]
+            order = [idx[j] for j in np.argsort(within)[::-1]]
+            conf_of = {idx[j]: within[j] for j in range(len(idx))}
+        else:
+            mass = None
+            order = list(np.argsort(probs)[::-1])
+            conf_of = {i: probs[i] for i in order}
 
+        results = [self._describe(self.class_names[i], conf_of[i]) for i in order[:top_k]]
         primary = results[0]
+        unrestricted = int(np.argmax(probs))
         return {
             "prediction": {
                 "plant": primary["plant"],
@@ -117,6 +139,9 @@ class PlantDiseasePredictor:
                 "class_name": primary["class_name"],
             },
             "top_predictions": results,
+            "crop": crop if idx else None,
+            "crop_confidence": mass,
+            "model_top": {"class_name": self.class_names[unrestricted], "confidence": float(probs[unrestricted])},
         }
 
 
