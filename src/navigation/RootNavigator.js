@@ -1,15 +1,23 @@
+import { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
-import { Ionicons } from '@expo/vector-icons';
+import { GlassTabBar } from '../components/GlassTabBar';
 import { colors } from '../theme/colors';
 import { useApp } from '../context/AppContext';
-import { HomeScreen } from '../screens/HomeScreen';
+import { t } from '../i18n/strings';
+import { TodayScreen } from '../screens/TodayScreen';
 import { DiagnoseScreen } from '../screens/DiagnoseScreen';
+import { NotebookScreen } from '../screens/NotebookScreen';
+import { SatelliteScreen } from '../screens/SatelliteScreen';
+import { FarmScreen } from '../screens/FarmScreen';
+import { OnboardingScreen } from '../screens/OnboardingScreen';
+import { AddActivityScreen } from '../screens/AddActivityScreen';
+import { AddPlotScreen } from '../screens/AddPlotScreen';
+import { AddTaskScreen } from '../screens/AddTaskScreen';
 import { AnalysisScreen } from '../screens/AnalysisScreen';
 import { ResultScreen } from '../screens/ResultScreen';
-import { HistoryScreen } from '../screens/HistoryScreen';
 import { GuidesScreen } from '../screens/GuidesScreen';
 import { GuideDetailScreen } from '../screens/GuideDetailScreen';
 import { ProfileSettingsScreen } from '../screens/ProfileSettingsScreen';
@@ -19,118 +27,90 @@ import { RegisterScreen } from '../screens/RegisterScreen';
 import { ForgotPasswordScreen } from '../screens/ForgotPasswordScreen';
 import { ResetPasswordScreen } from '../screens/ResetPasswordScreen';
 import { SplashAnimationScreen } from '../screens/SplashAnimationScreen';
-import { t } from '../i18n/strings';
+import { NewsScreen } from '../screens/NewsScreen';
+import { listenForNewsTaps } from '../services/push';
 
 const Tab = createBottomTabNavigator();
+// Used by the news-notification tap listener (services/push.js), outside any screen.
+const navRef = createNavigationContainerRef();
 const Stack = createStackNavigator();
 
-function AuthStack() {
-  return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Login" component={LoginScreen} />
-      <Stack.Screen name="Register" component={RegisterScreen} />
-      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
-      <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
-    </Stack.Navigator>
-  );
-}
+const TABS = [
+  { name: 'Today', component: TodayScreen, label: 'tab.today', icon: 'sunny' },
+  { name: 'Diagnose', component: DiagnoseScreen, label: 'tab.diagnose', icon: 'scan' },
+  // next to Diagnose: the satellite says where to look, the camera says what it is
+  { name: 'Satellite', component: SatelliteScreen, label: 'tab.satellite', icon: 'mci:satellite-variant' },
+  { name: 'Notebook', component: NotebookScreen, label: 'tab.notebook', icon: 'journal' },
+  { name: 'Farm', component: FarmScreen, label: 'tab.farm', icon: 'home' },
+];
 
+const TAB_ICONS = Object.fromEntries(TABS.map((tab) => [tab.name, tab.icon]));
+
+/**
+ * Five tabs under a floating liquid-glass bar (`GlassTabBar`). The bar overlays the
+ * screens, so each tab screen pads its scroll content with `useTabBarSpace()`.
+ */
 function MainTabs() {
   const { language } = useApp();
   return (
     <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarLabelStyle: { fontSize: 12 },
-      }}
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => <GlassTabBar {...props} icons={TAB_ICONS} language={language} />}
     >
-      <Tab.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{
-          title: t(language, 'appName'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="home-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Diagnose"
-        component={DiagnoseScreen}
-        options={{
-          title: t(language, 'quickDiagnose'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="scan-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="History"
-        component={HistoryScreen}
-        options={{
-          title: t(language, 'historyTab'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="time-outline" size={size} color={color} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name="Guides"
-        component={GuidesScreen}
-        options={{
-          title: t(language, 'guidesTitle'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="book-outline" size={size} color={color} />
-          ),
-        }}
-      />
+      {TABS.map((tab) => (
+        <Tab.Screen key={tab.name} name={tab.name} component={tab.component} options={{ title: t(language, tab.label) }} />
+      ))}
     </Tab.Navigator>
   );
 }
 
+/**
+ * One stack for everything. There is no separate auth stack any more: the app works
+ * signed out, and Login/Register are ordinary screens opened when an account is
+ * actually needed (photo analysis, notebook backup).
+ */
 export function RootNavigator() {
-  const { authToken, loading } = useApp();
+  const { loading, language } = useApp();
+
+  useEffect(() => listenForNewsTaps(navRef), []);
 
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#000000' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background }}>
         <ActivityIndicator size="large" color={colors.primary} />
       </View>
     );
   }
 
   return (
-    <NavigationContainer>
+    // Web tab title: the screen's own (translated) title, else the app name — never
+    // a raw route name like "GuideDetail".
+    <NavigationContainer ref={navRef} documentTitle={{ formatter: (options) => options?.title || t(language, 'appName') }}>
       <Stack.Navigator
         initialRouteName="SplashAnimation"
-        screenOptions={{ headerShown: false }}
+        // headerMode 'float' is invisible here (all headers are hidden) but it turns off
+        // @react-navigation/stack's web "page overflow" mode, which hands scrolling to
+        // document.body — and Expo's web template sets body { overflow: hidden }, so
+        // stack screens (Result, Onboarding, Settings, …) could not scroll at all.
+        screenOptions={{ headerShown: false, headerMode: 'float' }}
       >
-        <Stack.Screen
-          name="SplashAnimation"
-          component={SplashAnimationScreen}
-          options={{ animation: 'fade', gestureEnabled: false }}
-        />
-        {!authToken ? (
-          <Stack.Screen
-            name="Auth"
-            component={AuthStack}
-            options={{ animation: 'fade' }}
-          />
-        ) : (
-          <>
-            <Stack.Screen
-              name="MainTabs"
-              component={MainTabs}
-              options={{ animation: 'fade' }}
-            />
-            <Stack.Screen name="Analysis" component={AnalysisScreen} />
-            <Stack.Screen name="Result" component={ResultScreen} />
-            <Stack.Screen name="GuideDetail" component={GuideDetailScreen} />
-            <Stack.Screen name="Settings" component={SettingsScreen} />
-            <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} />
-          </>
-        )}
+        <Stack.Screen name="SplashAnimation" component={SplashAnimationScreen} options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} options={{ animation: 'fade' }} />
+        <Stack.Screen name="MainTabs" component={MainTabs} options={{ animation: 'fade' }} />
+        <Stack.Screen name="Analysis" component={AnalysisScreen} options={{ gestureEnabled: false }} />
+        <Stack.Screen name="Result" component={ResultScreen} />
+        <Stack.Screen name="AddActivity" component={AddActivityScreen} />
+        <Stack.Screen name="AddPlot" component={AddPlotScreen} />
+        <Stack.Screen name="AddTask" component={AddTaskScreen} />
+        <Stack.Screen name="Guides" component={GuidesScreen} />
+        <Stack.Screen name="GuideDetail" component={GuideDetailScreen} />
+        <Stack.Screen name="News" component={NewsScreen} />
+        <Stack.Screen name="Settings" component={SettingsScreen} />
+        <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} />
+        <Stack.Screen name="Login" component={LoginScreen} />
+        <Stack.Screen name="Register" component={RegisterScreen} />
+        <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+        <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

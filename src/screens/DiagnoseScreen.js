@@ -1,164 +1,232 @@
-import { useState } from 'react';
-import { ActivityIndicator, Alert, Image, SafeAreaView, ScrollView, StyleSheet, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Image, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { Card } from '../components/Card';
-import { PrimaryButton } from '../components/PrimaryButton';
 import { ScreenBackground } from '../components/ScreenBackground';
-import { SectionHeader } from '../components/SectionHeader';
+import { PrimaryButton } from '../components/PrimaryButton';
+import { Chip, LinkRow, Reveal, Rule, SectionLabel, SpeakButton, T } from '../components/agri';
+import * as voice from '../services/voice';
+import { FieldWindow, Sheet } from '../components/organic';
+import { Viewfinder } from '../components/viewfinder';
 import { useApp } from '../context/AppContext';
-import { t } from '../i18n/strings';
+import { useTabBarSpace } from '../components/GlassTabBar';
+import { CROPS, CROP_IDS, cropName, detectableDiseases, diseaseName, plantnetDiseases } from '../agri/crops';
+import { cropCoverage } from '../agri/diagnosis';
+import { t, tf } from '../i18n/strings';
+import { prepareImageForUpload } from '../utils/image';
+import { showInfoDialog } from '../utils/showInfoDialog';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { radius, spacing } from '../theme/spacing';
-import { prepareImageForUpload } from '../utils/image';
+import { cropPicture } from '../theme/cropIcons';
 
-function getLastResultLabel(diagnosis, language) {
-  const plant = diagnosis?.plantName?.[language] || diagnosis?.plantName?.fr;
-  const status = diagnosis?.healthStatus?.[language] || diagnosis?.healthStatus?.fr;
-  if (plant && status) return `${plant} — ${status}`;
-  if (plant) return plant;
-  return t(language, 'noDiagnosisYet');
-}
-
-function getHealthColor(diagnosis) {
-  const status = diagnosis?.healthStatus?.fr || '';
-  if (status.toLowerCase().includes('sain')) return colors.primary;
-  return colors.warning;
-}
-
-export function DiagnoseScreen({ navigation }) {
+/**
+ * Photo diagnosis — honest about what the model can see before the farmer takes a
+ * picture. Crops the model never learned are not offered for analysis at all.
+ */
+export function DiagnoseScreen({ navigation, route }) {
+  const tabSpace = useTabBarSpace();
+  const { language, farm, sharePhotos, setSharePhotos } = useApp();
   const { width } = useWindowDimensions();
-  const { language, history } = useApp();
-  const align = language === 'ar' ? 'right' : 'left';
-  const direction = language === 'ar' ? 'rtl' : 'ltr';
-  const textAlignStyle = { textAlign: align, writingDirection: direction };
-  const [previewData, setPreviewData] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState('');
-  const imageHeight = Math.min(320, Math.round(width * 0.6));
-  const placeholderHeight = Math.min(260, Math.round(width * 0.5));
-  const lastDiagnosis = history[0];
 
-  const handleImage = async (pickerResult) => {
-    if (pickerResult.canceled || !pickerResult.assets?.length) {
+  // Farm crops first, then the rest — the farmer's own crops are almost always the answer.
+  const cropOrder = useMemo(() => {
+    const mine = (farm?.crops || []).filter((c) => CROPS[c]);
+    return [...mine, ...CROP_IDS.filter((c) => !mine.includes(c))];
+  }, [farm]);
+  const defaultCrop = cropOrder.find((c) => cropCoverage(c).canAnalyse) || cropOrder[0];
+  const [crop, setCrop] = useState(defaultCrop);
+  const [photo, setPhoto] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!crop) setCrop(defaultCrop);
+  }, [crop, defaultCrop]);
+
+  // Opened from the satellite check ("go and photograph a leaf"): that crop is chosen.
+  const asked = route?.params?.crop;
+  useEffect(() => {
+    if (asked && CROPS[asked]) {
+      setCrop(asked);
+      setPhoto(null);
+    }
+  }, [asked, route?.params?.at]);
+
+  const coverage = cropCoverage(crop);
+  const detectable = detectableDiseases(crop).map((cls) => diseaseName(cls, language));
+  const list = detectable.join(language === 'ar' ? '، ' : ', ');
+  const coverageText =
+    coverage.level === 'full'
+      ? tf(language, 'dx.coverageFull', { list })
+      : coverage.level === 'partial'
+        ? tf(language, 'dx.coveragePartial', { list })
+        : coverage.level === 'online'
+          ? tf(language, 'dx.coverageOnline', { list: plantnetDiseases(crop, language).join(language === 'ar' ? '، ' : ', ') })
+          : t(language, 'dx.askExpert');
+  // what Pl@ntNet adds for crops our model also knows (src/data/diseaseCatalog.js)
+  const moreList = coverage.level === 'full' || coverage.level === 'partial' ? plantnetDiseases(crop, language) : [];
+
+  const pick = async (source) => {
+    const perm =
+      source === 'camera'
+        ? await ImagePicker.requestCameraPermissionsAsync()
+        : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) {
+      // Say which permission and how to give it — never a vague "error".
+      const what = source === 'camera' ? 'camera' : 'gallery';
+      showInfoDialog(t(language, perm.canAskAgain === false ? `dx.${what}Blocked` : `dx.${what}Denied`), t(language, 'dx.permTitle'));
       return;
     }
-    const asset = pickerResult.assets[0];
-    setPreviewData({
-      uri: asset.uri,
-      base64: asset.base64 || null,
-      mimeType: asset.mimeType || 'image/jpeg',
-    });
+    // No base64 from the picker: full-resolution base64 is several MB in memory.
+    // prepareImageForUpload produces a small JPEG (800 px) instead.
+    const opts = { quality: 0.9, allowsEditing: true, base64: false };
+    const result =
+      source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    if (!result.canceled && result.assets?.length) setPhoto({ uri: result.assets[0].uri });
   };
 
-  const startAnalysis = async () => {
-    if (!previewData?.uri) {
-      Alert.alert(t(language, 'selectPhotoTitle'), t(language, 'selectPhotoBody'));
-      return;
-    }
-    setStatusMessage(t(language, 'preparingImage'));
-    setLoading(true);
+  const analyse = async () => {
+    if (!photo) return;
+    setBusy(true);
     try {
-      const prepared = previewData.base64
-        ? { uri: previewData.uri, base64: previewData.base64, mimeType: previewData.mimeType }
-        : await prepareImageForUpload(previewData.uri);
-      setStatusMessage(t(language, 'sendingToAi'));
-      navigation.navigate('Analysis', { image: prepared });
+      // Always resize: ~100 KB instead of several MB on slow rural connections,
+      // and well inside every server-side size limit.
+      const image = await prepareImageForUpload(photo.uri);
+      navigation.navigate('Analysis', { image, crop, fieldCheckId: route?.params?.fieldCheckId || null });
+      // one photo per satellite check: later photos from this tab are not attached to it
+      if (route?.params?.fieldCheckId) navigation.setParams({ fieldCheckId: undefined });
+      setPhoto(null);
     } catch (error) {
-      console.error('Image preparation failed', error);
-      Alert.alert(
-        t(language, 'alertError'),
-        `${t(language, 'alertErrorBody')}${error?.message ? `\n${error.message}` : ''}`
-      );
+      showInfoDialog(t(language, 'dx.photoFailed'), t(language, 'dx.permTitle'));
     } finally {
-      setLoading(false);
-      setStatusMessage('');
+      setBusy(false);
     }
   };
 
-  const clearPreview = () => {
-    setPreviewData(null);
-  };
-
-  const takePhoto = async () => {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(t(language, 'alertError'), t(language, 'alertErrorBody'));
-      return;
-    }
-    const result = await ImagePicker.launchCameraAsync({
-      quality: 0.8,
-      allowsEditing: true,
-      base64: true,
-    });
-    await handleImage(result);
-  };
-
-  const pickFromGallery = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert(t(language, 'alertError'), t(language, 'alertErrorBody'));
-      return;
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      quality: 0.8,
-      allowsEditing: true,
-      base64: true,
-    });
-    await handleImage(result);
-  };
+  const previewH = Math.min(320, Math.round(Math.min(width, layout.maxContentWidth) * 0.7));
 
   return (
     <ScreenBackground>
-      <SafeAreaView style={styles.safeArea}>
-        <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <SectionHeader title={t(language, 'diagnoseTitle')} subtitle={t(language, 'diagnoseSubtitle')} align={align} />
-      <View style={styles.preview}>
-        {previewData?.uri ? (
-          <Image source={{ uri: previewData.uri }} style={[styles.previewImage, { height: imageHeight }]} resizeMode="contain" />
-        ) : (
-          <View style={[styles.placeholder, { height: placeholderHeight }]}>
-            <Text style={[styles.placeholderText, textAlignStyle]}>
-              {t(language, 'diagnoseSubtitle')}
-            </Text>
-          </View>
-        )}
-      </View>
-      {lastDiagnosis ? (
-        <TouchableOpacity onPress={() => navigation.navigate('Result', { diagnosis: lastDiagnosis })}>
-          <Card style={styles.lastResultCard}>
-            <Text style={[styles.lastResultTitle, textAlignStyle]}>
-              {t(language, 'lastResult')}
-            </Text>
-            <Text style={[styles.lastResultName, textAlignStyle, { color: getHealthColor(lastDiagnosis) }]}>
-              {getLastResultLabel(lastDiagnosis, language)}
-            </Text>
-            <Text style={[styles.lastResultMeta, textAlignStyle]}>
-              {new Date(lastDiagnosis.createdAt).toLocaleDateString()}
-            </Text>
-          </Card>
-        </TouchableOpacity>
-      ) : null}
+      <SafeAreaView edges={['top']} style={styles.safe}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: tabSpace }}>
+          {/* A viewfinder, not a landscape: this screen is for framing one leaf.
+              (The farm photo is Today's alone.) */}
+          <FieldWindow plain height={232}>
+            <Viewfinder>
+              <T language={language} variant="title" style={{ color: colors.textOnDark }} accessibilityRole="header">
+                {t(language, 'dx.title')}
+              </T>
+              <T language={language} variant="small" style={{ color: colors.textOnDarkMuted }}>
+                {t(language, 'dx.frameHint')}
+              </T>
+            </Viewfinder>
+          </FieldWindow>
 
-      <View style={styles.actions}>
-        {previewData?.uri ? (
-          <>
-            <PrimaryButton title={t(language, 'analyzePhoto')} onPress={startAnalysis} disabled={loading} />
-            <PrimaryButton title={t(language, 'chooseAnother')} onPress={clearPreview} disabled={loading} style={styles.secondaryButton} />
-          </>
-        ) : (
-          <>
-            <PrimaryButton title={t(language, 'takePhoto')} onPress={takePhoto} disabled={loading} />
-            <PrimaryButton title={t(language, 'chooseGallery')} onPress={pickFromGallery} disabled={loading} style={styles.secondaryButton} />
-          </>
-        )}
-      </View>
-      {loading ? (
-        <View style={styles.loadingRow}>
-          <ActivityIndicator size="small" color={colors.primary} />
-          <Text style={[styles.loadingText, textAlignStyle]}>{statusMessage || t(language, 'analysisPreparing')}</Text>
-        </View>
-      ) : null}
+          <Sheet>
+          <View style={styles.content}>
+          <SectionLabel language={language}>{t(language, 'dx.whichCrop')}</SectionLabel>
+          <View style={styles.wrap}>
+            {cropOrder.map((id) => (
+              <Chip
+                key={id}
+                picture={cropPicture(id)}
+                label={cropName(id, language)}
+                selected={crop === id}
+                onPress={() => {
+                  setCrop(id);
+                  setPhoto(null);
+                  // say the crop's name: farmers who can't read the chips still know what they picked
+                  voice.play(`crop:${language}`, language, [[cropName(id, language)]]);
+                }}
+              />
+            ))}
+          </View>
+
+          <View
+            style={[styles.coverage, !coverage.canAnalyse && styles.coverageBlocked]}
+            accessibilityRole={coverage.canAnalyse ? undefined : 'alert'}
+          >
+            <Ionicons
+              name={coverage.canAnalyse ? 'sparkles' : 'hand-left'}
+              size={22}
+              color={coverage.canAnalyse ? colors.primary : colors.warning}
+            />
+            <View style={{ flex: 1, gap: 4 }}>
+              <T language={language} variant="body">
+                {coverageText}
+              </T>
+              {moreList.length ? (
+                <T language={language} variant="small">
+                  {tf(language, 'dx.coverageMore', { list: moreList.join(language === 'ar' ? '، ' : ', ') })}
+                </T>
+              ) : null}
+              {!coverage.canAnalyse ? (
+                <T language={language} variant="small">
+                  {t(language, 'dx.askExpert')}
+                </T>
+              ) : null}
+            </View>
+          </View>
+
+          {!coverage.canAnalyse ? (
+            <LinkRow language={language} icon="book" title={t(language, 'farm.guides')} onPress={() => navigation.navigate('Guides')} />
+          ) : (
+            <>
+              {photo ? (
+                <Reveal style={{ gap: spacing.sm, marginTop: spacing.lg }}>
+                  <Image source={{ uri: photo.uri }} style={[styles.preview, { height: previewH }]} resizeMode="cover" />
+                  {sharePhotos === null ? (
+                    // Asked once, before the first analysis, and read aloud: may we keep
+                    // the photo to teach the model? (services/trainingPhotos.js)
+                    <View style={styles.consent}>
+                      <T language={language} variant="heading">
+                        {t(language, 'consent.title')}
+                      </T>
+                      <T language={language} variant="body">
+                        {t(language, 'consent.body')}
+                      </T>
+                      <SpeakButton language={language} text={`${t(language, 'consent.title')} ${t(language, 'consent.body')}`} autoPlay />
+                      <PrimaryButton title={t(language, 'consent.yes')} variant="accent" icon="heart" onPress={() => setSharePhotos(true)} />
+                      <PrimaryButton title={t(language, 'consent.no')} variant="outline" onPress={() => setSharePhotos(false)} />
+                    </View>
+                  ) : (
+                    <PrimaryButton title={t(language, 'dx.analyse')} variant="accent" icon="sparkles" busy={busy} onPress={analyse} />
+                  )}
+                  <PrimaryButton title={t(language, 'dx.change')} variant="quiet" onPress={() => setPhoto(null)} disabled={busy} />
+                </Reveal>
+              ) : (
+                <>
+                  <SectionLabel language={language}>{t(language, 'dx.tipsTitle')}</SectionLabel>
+                  <SpeakButton
+                    language={language}
+                    text={['dx.tipsTitle', 'dx.tip1', 'dx.tip2', 'dx.tip3'].map((k) => `${t(language, k)}.`).join(' ')}
+                  />
+                  {[
+                    ['leaf', 'dx.tip1'],
+                    ['sunny', 'dx.tip2'],
+                    ['scan-outline', 'dx.tip3'],
+                  ].map(([icon, key], i) => (
+                    <View key={key}>
+                      {i > 0 ? <Rule /> : null}
+                      <View style={styles.tip}>
+                        <Ionicons name={icon} size={22} color={colors.primary} />
+                        <T language={language} variant="body" style={{ flex: 1 }}>
+                          {t(language, key)}
+                        </T>
+                      </View>
+                    </View>
+                  ))}
+                  <View style={styles.actions}>
+                    <PrimaryButton title={t(language, 'dx.camera')} variant="accent" icon="camera" onPress={() => pick('camera')} style={{ flex: 1 }} />
+                    <PrimaryButton title={t(language, 'dx.gallery')} variant="outline" icon="images" onPress={() => pick('gallery')} style={{ flex: 1 }} />
+                  </View>
+                </>
+              )}
+            </>
+          )}
+          </View>
+          </Sheet>
         </ScrollView>
       </SafeAreaView>
     </ScreenBackground>
@@ -166,74 +234,26 @@ export function DiagnoseScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
-  container: {
-    flex: 1,
-    backgroundColor: 'transparent',
-  },
+  safe: { flex: 1 },
   content: {
     paddingHorizontal: layout.screenPadding,
-    paddingVertical: layout.screenPadding,
-    gap: spacing.lg,
     width: '100%',
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
   },
-  preview: {
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
-  },
-  previewImage: {
-    width: '100%',
-    backgroundColor: '#EEF2EC',
-    borderRadius: radius.lg,
-  },
-  placeholder: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: spacing.md,
-    backgroundColor: colors.surfaceAlt,
-  },
-  placeholderText: {
-    fontSize: 14,
-    color: colors.textMuted,
-  },
-  actions: {
-    gap: spacing.md,
-  },
-  loadingRow: {
+  head: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: layout.screenPadding, paddingBottom: spacing.xl + 10, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  coverage: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: spacing.sm,
+    marginTop: spacing.lg,
+    padding: spacing.md,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primarySoft,
   },
-  loadingText: {
-    fontSize: 13,
-    color: colors.textMuted,
-  },
-  secondaryButton: {
-    backgroundColor: colors.primaryDark,
-  },
-  lastResultCard: {
-    backgroundColor: colors.surfaceAlt,
-    gap: spacing.xs,
-  },
-  lastResultTitle: {
-    fontSize: 13,
-    fontWeight: '700',
-    color: colors.textMuted,
-  },
-  lastResultName: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  lastResultMeta: {
-    fontSize: 12,
-    color: colors.textMuted,
-  },
+  coverageBlocked: { backgroundColor: colors.warningSoft },
+  consent: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.sm, backgroundColor: colors.primarySoft },
+  tip: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+  actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.lg },
+  preview: { width: '100%', borderRadius: radius.sm, backgroundColor: colors.surfaceAlt },
 });

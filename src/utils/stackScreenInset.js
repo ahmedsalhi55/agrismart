@@ -1,4 +1,4 @@
 /** Extra top padding when `StackBackButton` is overlaid (top = insets.top + 50, ~28px icon). */
 export function stackBackContentPaddingTop(insetsTop) {
-  return insetsTop + 86;
+  return insetsTop + 72;
 }

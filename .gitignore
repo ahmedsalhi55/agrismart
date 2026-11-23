@@ -46,3 +46,11 @@ backend/uploads/
 
 # stray build artifacts
 com.facebook.react.viewmanagers.*
+
+# graphify knowledge graph — generated, rewritten whole on every build.
+# Rebuild with `graphify update .` (AST-only, seconds, no API cost). See CLAUDE.md.
+graphify-out/
+
+# local assistant files (machine-specific paths)
+.claude/
+CLAUDE.md

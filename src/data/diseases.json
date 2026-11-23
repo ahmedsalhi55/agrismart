@@ -509,7 +509,7 @@
       "Spiromesifen"
     ],
     "crda_contact": false,
-    "model_class_name": "Tomato__Spider_mites_Two-spotted_spider_mite"
+    "model_class_name": "Tomato__Spider_mites Two-spotted_spider_mite"
   },
   {
     "id": "tomato_target_spot",

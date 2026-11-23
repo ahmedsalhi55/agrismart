@@ -2,7 +2,8 @@ import { File } from 'expo-file-system';
 import * as Print from 'expo-print';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { t } from '../i18n/strings';
+import { t, tf } from '../i18n/strings';
+import { cropName, diseaseName } from '../agri/crops';
 
 function escapeHtml(text) {
   if (text === undefined || text === null) return '';
@@ -128,18 +129,15 @@ function buildCareSectionsHtml(diseaseInfo, diagnosis, language) {
     };
     push('diseaseDescription', desc);
     push('diseaseSymptoms', sym);
-    push('diseaseTreatment', tre);
     push('diseasePrevention', pre);
-    const products = Array.isArray(diseaseInfo.local_products) ? diseaseInfo.local_products : [];
-    if (products.length > 0) {
-      const items = products
-        .filter((p) => hasText(p))
-        .map((p) => `<li>${escapeHtml(String(p).trim())}</li>`)
-        .join('');
-      parts.push(
-        `<div class="care-section"><div class="care-h">${escapeHtml(t(language, 'diseaseLocalProducts'))}</div><ul class="care-ul">${items}</ul></div>`
-      );
-    }
+    push('diseaseTreatment', tre);
+    // Named products (diseaseInfo.local_products) are deliberately not printed: they
+    // have not been checked against Tunisia's official homologation list. Print the
+    // safety rule and where the official list lives instead.
+    parts.push(
+      `<div class="crda-box"><div class="crda-p">${escapeHtml(t(language, 'res.treatmentSafety'))}</div>` +
+        `<div class="crda-p">${escapeHtml(t(language, 'res.officialList'))}: agridata.tn (DGSVCIA)</div></div>`
+    );
     if (hasText(diseaseInfo.crda_contact)) {
       parts.push(
         `<div class="crda-box"><div class="crda-p">${escapeHtml(t(language, 'crdaContactHint'))}</div></div>`
@@ -153,6 +151,22 @@ function buildCareSectionsHtml(diseaseInfo, diagnosis, language) {
     return `<p class="care-p-muted">${escapeHtml(msg)}</p>`;
   }
   return `<div class="care-section"><div class="care-p">${escapeHtml(tips.trim())}</div></div>`;
+}
+
+/** Plain-text explanation for results the app refuses to give care advice on. */
+function interpretationMessage(interpretation, language) {
+  const selected = cropName(interpretation.selectedCrop, language);
+  const predicted = cropName(interpretation.predictedCrop, language);
+  switch (interpretation.kind) {
+    case 'hlbGuard':
+      return `${t(language, 'res.hlbBody')} ${t(language, 'res.hlbAction')}`;
+    case 'cropMismatch':
+      return tf(language, 'res.mismatchBody', { selected, predicted });
+    case 'noDiseaseSeen':
+      return t(language, 'res.noDiseaseTitle');
+    default:
+      return t(language, 'res.notConfirmed');
+  }
 }
 
 function printHtmlInBrowserWindow(html) {
@@ -191,14 +205,13 @@ export function buildDiagnosisPdfHtml({
     diagnosis?.healthStatus?.ar ||
     '';
   const ml = diagnosis?.mlPrediction;
-  const diseaseLabel =
-    ml?.is_healthy === true
-      ? language === 'ar'
-        ? 'سليم'
-        : 'Sain'
-      : ml?.disease || health;
+  // Localized name ("لا أعراض ظاهرة" for healthy classes) — never the model's raw
+  // English label, and never a flat "healthy" claim.
+  const diseaseLabel = ml?.class_name ? diseaseName(ml.class_name, language, ml.label) : ml?.disease || health;
+  const interpretation = diagnosis?.interpretation;
+  // Pl@ntNet scores use another scale than our model's percentages: name the source instead.
   const confidencePct =
-    typeof ml?.confidence === 'number' ? `${Math.round(ml.confidence * 100)}%` : '—';
+    diagnosis?.source === 'plantnet' ? 'Pl@ntNet' : typeof ml?.confidence === 'number' ? `${Math.round(ml.confidence * 100)}%` : '—';
   const dateStr = diagnosis?.createdAt
     ? new Date(diagnosis.createdAt).toLocaleString(language === 'ar' ? 'ar-TN' : 'fr-FR')
     : '';
@@ -207,7 +220,13 @@ export function buildDiagnosisPdfHtml({
   const langAlign = language === 'ar' ? 'right' : 'left';
   const metaLine = metaPlantDiseaseLine(diagnosis, diseaseInfo, language);
   const grav = severityLine(diseaseInfo, language);
-  const careInner = buildCareSectionsHtml(diseaseInfo, diagnosis, language);
+  const disclaimer = `<p class="care-p-muted">${escapeHtml(t(language, 'res.notConfirmed'))}</p>`;
+  const careInner =
+    interpretation && interpretation.showCare === false
+      ? `${disclaimer}<div class="crda-box"><div class="crda-p">${escapeHtml(
+          interpretationMessage(interpretation, language)
+        )}</div></div>`
+      : disclaimer + buildCareSectionsHtml(diseaseInfo, diagnosis, language);
   const imgLabel = language === 'ar' ? 'الصورة' : 'Image';
   const plantLabel = language === 'ar' ? 'النبات' : 'Plante';
   const dxLabel = language === 'ar' ? 'التشخيص / المرض' : 'Diagnostic / maladie';
@@ -402,18 +421,6 @@ export async function buildDiagnosisPdfHtmlWithImage(
   return html;
 }
 
-/** Opens the system print dialog (AirPrint / Android print / browser print on web). */
-export async function printPlantReportAsync({ diagnosis, diseaseInfo, language }) {
-  const html = await buildDiagnosisPdfHtmlWithImage(diagnosis, diseaseInfo, language, {
-    showBackControl: Platform.OS === 'web',
-  });
-  if (Platform.OS === 'web') {
-    printHtmlInBrowserWindow(html);
-    return;
-  }
-  await Print.printAsync({ html });
-}
-
 /**
  * Creates a PDF and opens the share sheet (native). On web, opens a printable view — use the
  * browser’s “Save as PDF” in the print dialog to download a PDF.
@@ -440,9 +447,4 @@ export async function exportPlantReportPdfAsync({ diagnosis, diseaseInfo, langua
   } catch {
     await Print.printAsync({ html });
   }
-}
-
-/** @deprecated use exportPlantReportPdfAsync */
-export async function exportDiagnosisPdfAsync(params) {
-  return exportPlantReportPdfAsync(params);
 }

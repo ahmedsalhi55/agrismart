@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import {
   Animated,
   Easing,
-  Platform,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -11,38 +10,32 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as SplashScreen from 'expo-splash-screen';
 import { ScreenBackground } from '../components/ScreenBackground';
 import { useApp } from '../context/AppContext';
-import { layout } from '../theme/layout';
-import { spacing } from '../theme/spacing';
+import { t } from '../i18n/strings';
+import { colors } from '../theme/colors';
+import { headerLogoTarget } from '../theme/layout';
+import { typeStyle } from '../theme/type';
+
+/** Upper bound on time spent on the splash, whatever the animation does. */
+const SPLASH_MAX_MS = 4000;
 
 export function SplashAnimationScreen({ navigation }) {
-  const { authToken } = useApp();
+  // A farm profile (not an account) decides where the app opens: Today or onboarding.
+  const { farm, language } = useApp();
+  const hasFarm = Boolean(farm);
+  const rtl = language === 'ar';
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   const introSize = Math.min(Math.max(width * 0.55, 220), 320);
-  const targetSize = layout.headerLogoSize;
 
-  // HomeScreen uses React Native's built-in SafeAreaView, which only applies
-  // top insets on iOS (no-op on Android). Mirror that here so the logo lands
-  // exactly where the home header logo renders on both platforms.
-  const safeTop = Platform.OS === 'ios' ? insets.top : 0;
-
+  // Land exactly on the Today header logo (straight on the photo). Today draws its
+  // photo under the status bar and offsets the header by the top inset on every
+  // platform, so the same geometry applies on iOS, Android and web.
   const target = useMemo(() => {
-    const contentWidth = Math.min(width, layout.maxContentWidth);
-    const contentOffsetX = (width - contentWidth) / 2;
-    // Mirrors HomeScreen: brand container left + brandLogo marginLeft nudge.
-    const targetLeft =
-      contentOffsetX + layout.screenPadding + (layout.headerLogoLeftNudge || 0);
-    // Matches HomeScreen's content paddingTop (spacing.xs) so the fly-to-header
-    // animation lands exactly on the home logo.
-    const targetTop = safeTop + spacing.xs;
-    const scale = targetSize / introSize;
-    return {
-      tx: targetLeft + targetSize / 2 - width / 2,
-      ty: targetTop + targetSize / 2 - height / 2,
-      scale,
-    };
-  }, [width, height, safeTop, introSize, targetSize]);
+    // The full padded logo.png flies; its mark lands on the header's cropped logo.
+    const { fullCx, fullCy, fullSize } = headerLogoTarget({ width, insetsTop: insets.top, rtl });
+    return { tx: fullCx - width / 2, ty: fullCy - height / 2, scale: fullSize / introSize };
+  }, [width, height, insets.top, introSize, rtl]);
 
   const opacity = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0.86)).current;
@@ -119,17 +112,28 @@ export function SplashAnimationScreen({ navigation }) {
       }),
     ]);
 
-    const exit = authToken ? flyToHeader : fadeOutOnly;
+    const exit = hasFarm ? flyToHeader : fadeOutOnly;
 
-    Animated.sequence([intro, Animated.delay(authToken ? 550 : 700), exit]).start(({ finished }) => {
-      if (cancelled || !finished) return;
-      navigation.replace(authToken ? 'MainTabs' : 'Auth');
+    let left = false;
+    const leave = () => {
+      if (cancelled || left) return;
+      left = true;
+      navigation.replace(hasFarm ? 'MainTabs' : 'Onboarding');
+    };
+
+    Animated.sequence([intro, Animated.delay(hasFarm ? 550 : 700), exit]).start(({ finished }) => {
+      if (finished) leave();
     });
+    // Never strand a farmer on the splash: if animation frames are paused (app
+    // backgrounded at launch, battery saver, hidden browser tab) the sequence may not
+    // finish, so leave anyway after the animation's full length plus a margin.
+    const fallback = setTimeout(leave, SPLASH_MAX_MS);
 
     return () => {
       cancelled = true;
+      clearTimeout(fallback);
     };
-  }, [authToken, navigation, opacity, scale, translateX, translateY, taglineOpacity, target]);
+  }, [hasFarm, navigation, opacity, scale, translateX, translateY, taglineOpacity, target]);
 
   return (
     <ScreenBackground style={styles.root}>
@@ -149,11 +153,13 @@ export function SplashAnimationScreen({ navigation }) {
       />
       <Animated.Text
         style={[
+          typeStyle('smallStrong', language),
           styles.tagline,
-          { opacity: taglineOpacity, bottom: insets.bottom + 60 },
+          // Letter-spacing breaks Arabic joining — Latin only.
+          { opacity: taglineOpacity, bottom: insets.bottom + 60, letterSpacing: language === 'ar' ? 0 : 1.2 },
         ]}
       >
-        Diagnostic intelligent
+        {t(language, 'app.tagline')}
       </Animated.Text>
     </ScreenBackground>
   );
@@ -170,9 +176,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     textAlign: 'center',
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#2d7a3a',
-    letterSpacing: 1.5,
+    color: colors.primary,
   },
 });

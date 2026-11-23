@@ -12,6 +12,7 @@ import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
+import { inputFont, typeStyle } from '../theme/type';
 
 export function RegisterScreen({ navigation }) {
   const { language } = useApp();
@@ -56,38 +57,38 @@ export function RegisterScreen({ navigation }) {
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}>
           <SectionHeader title={t(language, 'registerTitle')} subtitle={t(language, 'registerSubtitle')} />
           <View style={styles.card}>
-            <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'emailLabel')}</Text>
             <TextInput
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
-              style={styles.input}
+              style={[styles.input, inputFont(language)]}
               placeholder="ex: farmer@mail.com"
               placeholderTextColor={colors.textMuted}
             />
-            <Text style={styles.label}>{t(language, 'usernameLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'usernameLabel')}</Text>
             <TextInput
               value={username}
               onChangeText={setUsername}
-              style={styles.input}
+              style={[styles.input, inputFont(language)]}
               placeholder="ex: taha"
               placeholderTextColor={colors.textMuted}
             />
-            <Text style={styles.label}>{t(language, 'passwordLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'passwordLabel')}</Text>
             <TextInput
               value={password}
               onChangeText={setPassword}
               secureTextEntry
-              style={styles.input}
+              style={[styles.input, inputFont(language)]}
               placeholder={'\u2022'.repeat(8)}
               placeholderTextColor={colors.textMuted}
             />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? <Text style={[typeStyle('small', language), styles.error]}>{error}</Text> : null}
             <PrimaryButton title={t(language, 'registerButton')} onPress={handleRegister} disabled={loading} />
           </View>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={styles.link}>{t(language, 'alreadyHaveAccount')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.link]}>{t(language, 'alreadyHaveAccount')}</Text>
           </TouchableOpacity>
         </ScrollView>
         <StackBackButton />
@@ -124,8 +125,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
     color: colors.text,
   },
   input: {
@@ -133,16 +132,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: spacing.sm,
-    fontSize: 14,
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
   },
   link: {
     color: colors.primary,
-    fontWeight: '700',
   },
   error: {
     color: colors.danger,
-    fontSize: 12,
   },
 });

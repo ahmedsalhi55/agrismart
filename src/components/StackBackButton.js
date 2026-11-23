@@ -23,24 +23,30 @@ export function StackBackButton() {
     <TouchableOpacity
       onPress={() => navigation.goBack()}
       hitSlop={HIT_SLOP}
-      style={[styles.button, positionStyle, { top: insets.top + 50 }]}
+      style={[styles.button, positionStyle, { top: insets.top + 16 }]}
       accessibilityRole="button"
       accessibilityLabel={t(language, 'goBack')}
     >
-      <Ionicons
-        name={isRtl ? 'chevron-forward' : 'chevron-back'}
-        size={28}
-        color={colors.primary}
-      />
+      <Ionicons name={isRtl ? 'chevron-forward' : 'chevron-back'} size={24} color={colors.forest} />
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
+  // Paper disc: legible over forest windows, photos and ivory alike.
   button: {
     position: 'absolute',
     zIndex: 1000,
     elevation: 12,
-    padding: 4,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surface,
+    shadowColor: colors.shadow,
+    shadowOpacity: 1,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
   },
 });

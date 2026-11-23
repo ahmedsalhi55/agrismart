@@ -12,6 +12,7 @@ import { stackBackContentPaddingTop } from '../utils/stackScreenInset';
 import { colors } from '../theme/colors';
 import { layout } from '../theme/layout';
 import { spacing } from '../theme/spacing';
+import { inputFont, typeStyle } from '../theme/type';
 
 export function ForgotPasswordScreen({ navigation }) {
   const { language } = useApp();
@@ -56,21 +57,21 @@ export function ForgotPasswordScreen({ navigation }) {
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: stackBackContentPaddingTop(insets.top) }]}>
           <SectionHeader title={t(language, 'forgotTitle')} subtitle={t(language, 'forgotSubtitle')} />
           <View style={styles.card}>
-            <Text style={styles.label}>{t(language, 'emailLabel')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.label]}>{t(language, 'emailLabel')}</Text>
             <TextInput
               value={email}
               onChangeText={setEmail}
               autoCapitalize="none"
               keyboardType="email-address"
-              style={styles.input}
+              style={[styles.input, inputFont(language)]}
               placeholder="ex: farmer@mail.com"
               placeholderTextColor={colors.textMuted}
             />
-            {error ? <Text style={styles.error}>{error}</Text> : null}
+            {error ? <Text style={[typeStyle('small', language), styles.error]}>{error}</Text> : null}
             <PrimaryButton title={t(language, 'sendCodeButton')} onPress={handleSubmit} disabled={loading} />
           </View>
           <TouchableOpacity onPress={() => navigation.goBack()}>
-            <Text style={styles.link}>{t(language, 'backToLogin')}</Text>
+            <Text style={[typeStyle('smallStrong', language), styles.link]}>{t(language, 'backToLogin')}</Text>
           </TouchableOpacity>
         </ScrollView>
         <StackBackButton />
@@ -107,8 +108,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   label: {
-    fontSize: 13,
-    fontWeight: '700',
     color: colors.text,
   },
   input: {
@@ -116,16 +115,13 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 12,
     padding: spacing.sm,
-    fontSize: 14,
     color: colors.text,
     backgroundColor: colors.surfaceAlt,
   },
   link: {
     color: colors.primary,
-    fontWeight: '700',
   },
   error: {
     color: colors.danger,
-    fontSize: 12,
   },
 });
